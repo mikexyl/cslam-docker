@@ -6,11 +6,7 @@ build-swarm-slam:
 		.
 
 build-d2slam:
-	@cd d2slam/D2SLAM && git apply ../d2slam_dockerfile.patch
-	@docker build -t d2slam \
-		-f d2slam/D2SLAM/docker/Dockerfile\
-		--progress plain \
-		./d2slam/D2SLAM
+	@cd d2slam/D2SLAM/docker && make pc
 	
 build-kimera-multi:
 	@echo $(shell cat /home/mikexyl/.ssh/id_ed25519.base64)
