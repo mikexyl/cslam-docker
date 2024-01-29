@@ -51,14 +51,25 @@ RUN git clone https://github.com/laurentkneip/opengv && \
     make -j$(nproc) && \
     make install
 
-RUN git clone https://github.com/VIS4ROB-lab/decoSLAM.git
+# Install FindGlog.cmake
+# Borrow from ceres
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends wget && \
+    rm -rf /var/lib/apt/lists/* && \
+    wget https://raw.githubusercontent.com/ceres-solver/ceres-solver/master/cmake/FindGlog.cmake -O /usr/share/cmake-3.16/Modules/Findglog.cmake
 
-RUN /bin/bash -c 'cd decoSLAM && \
-    mkdir build && \
-    cd build && \
-    source /opt/ros/${ROS_DISTRO}/setup.bash && \
-    cmake .. && \
-    make -j$(nproc)'
+# Install ROS dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ros-noetic-cv-bridge \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /decoslam_ws/src
+
+COPY ./decoslam/decoSLAM /decoslam_ws/src/decoSLAM
+COPY ./decoslam/build_decoslam.sh /
+
+RUN chmod +x /build_decoslam.sh && \
+    /build_decoslam.sh
 
 COPY ros_entrypoint.sh /ros_entrypoint.sh
 ENTRYPOINT [ "/ros_entrypoint.sh" ]

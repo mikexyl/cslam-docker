@@ -35,6 +35,15 @@ run-d2slam:
 		--cap-add=NET_ADMIN \
 		-u root \
 		d2slam bash
+
+run-decoslam:
+	@docker run -it --rm \
+		--name decoslam \
+		--cap-add=NET_ADMIN \
+		-u root \
+		--gpus all \
+		--mount type=bind,source=/home/mikexyl/workspaces/datasets,target=/datasets \
+		decoslam bash
 	
 run-ros-ros2-bridge:
 	@docker run -it --rm \

@@ -1,0 +1,13 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index af0d1fb..5a28407 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -38,7 +38,7 @@ set_target_properties(visualization_msgs PROPERTIES
+ # Hyper libraries
+ FetchContent_Declare(HyperVariables GIT_REPOSITORY https://github.com/VIS4ROB-lab/HyperVariables.git GIT_TAG e46e67af46078a1163a7903d48bd98fe34cf4b62)
+ FetchContent_MakeAvailable(HyperVariables)
+-FetchContent_Declare(HyperSensors GIT_REPOSITORY https://github.com/VIS4ROB-lab/HyperSensors.git GIT_TAG a24e9e1a7043618623a75afb403ab24fe6aa14c0)
++FetchContent_Declare(HyperSensors GIT_REPOSITORY https://github.com/mikexyl/HyperSensors.git GIT_TAG b882d9b3c42bb07f9d5deb16a94a3b74f7d7cb7e)
+ FetchContent_MakeAvailable(HyperSensors)
+ 
+ 
