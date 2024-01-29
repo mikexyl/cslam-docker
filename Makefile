@@ -7,6 +7,7 @@ build-swarm-slam:
 
 build-d2slam:
 	@cd d2slam/D2SLAM/docker && make pc
+	@docker build -t d2slam_mod -f d2slam/Dockerfile .
 	
 build-kimera-multi:
 	@echo $(shell cat /home/mikexyl/.ssh/id_ed25519.base64)
