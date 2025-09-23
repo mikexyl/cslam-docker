@@ -1,11 +1,11 @@
-FROM cuda-ros-base:iron
+FROM cuda-ros-base:humble
 
 RUN apt update && apt install -y --no-install-recommends \
     sudo git python3-vcstool wget software-properties-common\
     && rm -rf /var/lib/apt/lists/*
 
 # Add PPA
-RUN add-apt-repository ppa:borglab/gtsam-release-4.1
+RUN add-apt-repository ppa:borglab/gtsam-release-4.2
 # Install:
 RUN apt-get update && apt-get install -y --no-install-recommends libgtsam-dev libgtsam-unstable-dev && \
     rm -rf /var/lib/apt/lists/*

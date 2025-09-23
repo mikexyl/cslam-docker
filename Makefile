@@ -1,9 +1,7 @@
 .PHONY: build-swarm-slam build-kimera-multi build-decoslam build-d2slam
 
 build-swarm-slam:
-	@docker build -t swarm-slam -f swarm-slam/Dockerfile\
-		--progress=plain \
-		.
+	@docker buildx build -t swarm-slam -f swarm-slam/Dockerfile .
 
 build-d2slam:
 	@cd d2slam/D2SLAM/docker && make pc
@@ -17,6 +15,9 @@ build-kimera-multi:
 
 build-decoslam:
 	@docker build -t decoslam -f decoslam/Dockerfile .
+
+build-isaac-vslam:
+	@docker build --no-cache -t isaac-vslam -f isaac-vslam/Dockerfile .
 
 build-ros-ros2-bridge:
 	@docker build -t ros-ros2-bridge -f tools/Dockerfile.ros-ros2-bridge .
@@ -44,6 +45,23 @@ run-decoslam:
 		--gpus all \
 		--mount type=bind,source=/home/mikexyl/workspaces/datasets,target=/datasets \
 		decoslam bash
+	
+run-isaac-vslam:
+	@docker run -it --rm \
+		--name isaac-vslam \
+		--cap-add=NET_ADMIN \
+		--privileged \
+		-u root \
+		--gpus all \
+		--mount type=bind,source=/home/mikexyl/workspaces/datasets,target=/datasets \
+		-v /dev:/dev \
+		--device-cgroup-rule "c 81:* rmw" \
+		--device-cgroup-rule "c 189:* rmw" \
+		-e DISPLAY=${DISPLAY} \
+		-e QT_X11_NO_MITSHM=1 \
+		-e QT_QPA_PLATFORM="xcb" \
+		-v /tmp/.X11-unix:/tmp/.X11-unix \
+		isaac-vslam bash
 	
 run-ros-ros2-bridge:
 	@docker run -it --rm \

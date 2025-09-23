@@ -3,6 +3,17 @@ FROM cuda-ros-base:noetic-foxy
 # install ros1_bridge
 RUN apt update && apt install -y \
     ros-foxy-ros1-bridge \
+    python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip3 install rosbags
+# upgrade pip
+RUN pip3 install --upgrade pip
+
+RUN git clone https://gitlab.com/ternaris/rosbags.git \
+    && cd rosbags \
+    # the latest version, 0.9.22, is broken.
+    && git checkout v0.9.18 \ 
+    && pip3 install .
+
+COPY ros_entrypoint.sh /
+ENTRYPOINT [ "/ros_entrypoint.sh" ]
