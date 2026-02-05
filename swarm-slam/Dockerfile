@@ -1,14 +1,18 @@
 FROM cuda-ros-base:humble
 
 RUN apt update && apt install -y --no-install-recommends \
-    sudo git python3-vcstool wget software-properties-common\
+    sudo git python3-vcstool wget software-properties-common libeigen3-dev libmetis-dev libboost-all-dev libtbb-dev clang g++-12 \
     && rm -rf /var/lib/apt/lists/*
 
-# Add PPA
-RUN add-apt-repository ppa:borglab/gtsam-release-4.2
-# Install:
-RUN apt-get update && apt-get install -y --no-install-recommends libgtsam-dev libgtsam-unstable-dev && \
-    rm -rf /var/lib/apt/lists/*
+# build gtsam from source (version 4.1.1 as recommended in docs)
+RUN cd /tmp && \
+    git clone --recurse-submodules https://github.com/borglab/gtsam.git && \
+    cd gtsam && git checkout 4.1.1 && \
+    mkdir build && cd build && \
+    cmake -DGTSAM_USE_SYSTEM_EIGEN=ON -DGTSAM_USE_SYSTEM_METIS=ON -DCMAKE_BUILD_TYPE=Release \
+    -DGTSAM_BUILD_TESTS=OFF -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF -DCMAKE_CXX_COMPILER=g++-12 -DCMAKE_C_COMPILER=gcc-12 .. && \
+    make -j8 install && \
+    cd /tmp && rm -rf gtsam
 
 RUN apt update && apt install -y --no-install-recommends \
     python3-pip python3-dev python3-setuptools \
@@ -30,24 +34,27 @@ RUN apt update && apt install -y \
     clang \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Rust and Cargo
+# Install Rust and Cargo for Zenoh DDS Bridge
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 ENV PATH="/root/.cargo/bin:${PATH}"
 
-# Clone and build zenoh-plugin-dds
+# Clone and build zenoh-plugin-dds (recommended for real robot deployment)
 RUN git clone https://github.com/eclipse-zenoh/zenoh-plugin-dds.git
 
 RUN cd zenoh-plugin-dds && \
     cargo install --locked --path zenoh-bridge-dds
 
+# Clone Swarm-SLAM packages
 RUN mkdir -p /ros2_ws/src && \
     cd /ros2_ws && \
     wget https://raw.githubusercontent.com/MISTLab/Swarm-SLAM/main/cslam.repos && \
     vcs import src < cslam.repos
 
+# Install python packages from local requirements.txt with pinned versions
+COPY swarm-slam/requirements.txt /tmp/requirements.txt
 RUN pip3 install --upgrade pip && \
     pip3 install --ignore-installed blinker && \
-    pip3 install --user open3d networkx numba numpy Pillow scikit_learn scipy sortedcontainers torch torchvision distinctipy numpy-quaternion
+    pip3 install -r /tmp/requirements.txt
 
 # apply patch to cslam
 # RUN cd /ros2_ws/src/cslam
@@ -81,13 +88,26 @@ COPY swarm-slam/launch /ros2_ws/src/cslam_experiments/launch
 
 COPY swarm-slam/resnet18_64.pth /ros2_ws/src/cslam/models/
 
-COPY swarm-slam/cslam_vis_ros_parameter.patch /cslam_vis_ros_parameter.patch
-COPY swarm-slam/rclpy_param_types.patch /rclpy_param_types.patch
+# COPY swarm-slam/cslam_vis_ros_parameter.patch /cslam_vis_ros_parameter.patch
+# COPY swarm-slam/rclpy_param_types.patch /rclpy_param_types.patch
 
-RUN cd /ros2_ws/src/cslam_visualization && \
-    git apply /cslam_vis_ros_parameter.patch && \
-    cd /ros2_ws/src/cslam && \
-    git apply /rclpy_param_types.patch
+# RUN cd /ros2_ws/src/cslam_visualization && \
+#     git apply /cslam_vis_ros_parameter.patch && \
+#     cd /ros2_ws/src/cslam && \
+#     git apply /rclpy_param_types.patch
+
+# Enable logging in all yaml config files
+# If enable_pose_timestamps_recording doesn't exist, add it after log_folder line
+RUN find /ros2_ws/src/cslam_experiments/config -name "*.yaml" | while read f; do \
+    sed -i \
+        -e 's/enable_logs: false/enable_logs: true/' \
+        -e 's|log_folder: "results"|log_folder: "/results/"|' \
+        -e 's/enable_pose_timestamps_recording: false/enable_pose_timestamps_recording: true/' "$f"; \
+    if ! grep -q "enable_pose_timestamps_recording" "$f"; then \
+        indent=$(grep "log_folder:" "$f" | sed 's/\(^[[:space:]]*\).*/\1/'); \
+        sed -i "/log_folder:/a\\${indent}enable_pose_timestamps_recording: true" "$f"; \
+    fi; \
+done
 
 # build again to install launch files
 RUN source /opt/ros/$ROS_DISTRO/setup.bash && \

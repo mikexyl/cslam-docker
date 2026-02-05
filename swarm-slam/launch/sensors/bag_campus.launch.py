@@ -59,33 +59,28 @@ def launch_setup(context, *args, **kwargs):
             ],
             output="screen",
         ),
-        TimerAction(
-            period=bag_start_delay,
-            actions=[
-                ExecuteProcess(
-                    cmd=[
-                        "ros2",
-                        "bag",
-                        "play",
-                        LaunchConfiguration("bag_file").perform(context),
-                        "-r",
-                        LaunchConfiguration("rate"),
-                        "--remap",
-                        # fmt: off
-                        "/"+LaunchConfiguration("robot_name").perform(context)+"/forward/color/image_raw/compressed:=" + LaunchConfiguration("namespace").perform(context)+"/color/image_raw/compressed",
-                        "/"+LaunchConfiguration("robot_name").perform(context)+"/forward/imu:=" + LaunchConfiguration("namespace").perform(context)+"/forward/imu",
-                        "/"+LaunchConfiguration("robot_name").perform(context)+"/forward/color/camera_info:=" + LaunchConfiguration("namespace").perform(context) + "/color/camera_info",
-                        "/"+LaunchConfiguration("robot_name").perform(context)+"/forward/depth/image_rect_raw:=" + LaunchConfiguration("namespace").perform(context) + "/aligned_depth_to_color/image_raw",
-                        # fmt: on
-                        "--start-offset",
-                        LaunchConfiguration("start").perform(context),
-                        "--playback-duration",
-                        LaunchConfiguration("duration").perform(context),
-                    ],
-                    name="bag",
-                    output="screen",
-                )
+        ExecuteProcess(
+            cmd=[
+                "ros2",
+                "bag",
+                "play",
+                LaunchConfiguration("bag_file").perform(context),
+                "-r",
+                LaunchConfiguration("rate"),
+                "--remap",
+                # fmt: off
+                "/"+LaunchConfiguration("robot_name").perform(context)+"/forward/color/image_raw/compressed:=" + LaunchConfiguration("namespace").perform(context)+"/color/image_raw/compressed",
+                "/"+LaunchConfiguration("robot_name").perform(context)+"/forward/imu:=" + LaunchConfiguration("namespace").perform(context)+"/forward/imu",
+                "/"+LaunchConfiguration("robot_name").perform(context)+"/forward/color/camera_info:=" + LaunchConfiguration("namespace").perform(context) + "/color/camera_info",
+                "/"+LaunchConfiguration("robot_name").perform(context)+"/forward/depth/image_rect_raw:=" + LaunchConfiguration("namespace").perform(context) + "/aligned_depth_to_color/image_raw",
+                # fmt: on
+                # "--start-offset",
+                # LaunchConfiguration("start").perform(context),
+                # "--playback-duration",
+                # LaunchConfiguration("duration").perform(context),
             ],
+            name="bag",
+            output="screen",
         ),
     ]
 

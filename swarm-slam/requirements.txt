@@ -1,0 +1,13 @@
+networkx>=2.8.8
+numba<0.59
+numpy<2.0
+open3d
+Pillow
+scikit_learn
+scipy
+sortedcontainers
+torch>=1.13.0
+torchvision>=0.14.0
+distinctipy
+numpy-quaternion
+coverage<7.0
