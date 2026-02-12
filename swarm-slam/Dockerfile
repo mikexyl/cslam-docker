@@ -23,7 +23,7 @@ RUN apt update && apt install python3-rosdep python3-colcon-common-extensions \
     rm -rf /var/lib/apt/lists/*
 
 RUN apt update && apt install -y --no-install-recommends \
-    ros-${ROS_DISTRO}-rtabmap-ros ros-${ROS_DISTRO}-perception-pcl && \ 
+    ros-${ROS_DISTRO}-rtabmap-ros ros-${ROS_DISTRO}-perception-pcl ros-${ROS_DISTRO}-image-proc && \
     rm -rf /var/lib/apt/lists/*
 
 # Install dependencies
@@ -85,6 +85,9 @@ RUN git clone https://github.com/lajoiepy/cslam_visualization.git src/cslam_visu
     && colcon build --packages-select cslam_visualization
 
 COPY swarm-slam/launch /ros2_ws/src/cslam_experiments/launch
+
+COPY swarm-slam/config/graco_ground_stereo.yaml /ros2_ws/src/cslam_experiments/config/
+COPY swarm-slam/config/graco_aerial_stereo.yaml /ros2_ws/src/cslam_experiments/config/
 
 COPY swarm-slam/resnet18_64.pth /ros2_ws/src/cslam/models/
 
