@@ -88,6 +88,7 @@ COPY swarm-slam/launch /ros2_ws/src/cslam_experiments/launch
 
 COPY swarm-slam/config/graco_ground_stereo.yaml /ros2_ws/src/cslam_experiments/config/
 COPY swarm-slam/config/graco_aerial_stereo.yaml /ros2_ws/src/cslam_experiments/config/
+COPY swarm-slam/config/campus_realsense_high_recall.yaml /ros2_ws/src/cslam_experiments/config/
 
 COPY swarm-slam/resnet18_64.pth /ros2_ws/src/cslam/models/
 
@@ -111,6 +112,11 @@ RUN find /ros2_ws/src/cslam_experiments/config -name "*.yaml" | while read f; do
         sed -i "/log_folder:/a\\${indent}enable_pose_timestamps_recording: true" "$f"; \
     fi; \
 done
+
+RUN apt update && apt install -y --no-install-recommends \
+    ros-$ROS_DISTRO-rviz2 ros-$ROS_DISTRO-rqt xterm \
+    ros-$ROS_DISTRO-rqt-common-plugins && \
+    rm -rf /var/lib/apt/lists/*
 
 # build again to install launch files
 RUN source /opt/ros/$ROS_DISTRO/setup.bash && \

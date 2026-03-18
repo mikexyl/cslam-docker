@@ -21,6 +21,25 @@ build-isaac-vslam:
 
 build-ros-ros2-bridge:
 	@docker build -t ros-ros2-bridge -f tools/Dockerfile.ros-ros2-bridge .
+
+run-swarm-slam:
+	@docker run -it --rm \
+		--name swarm-slam \
+		--cap-add=NET_ADMIN \
+		-u root \
+		--mount type=bind,source=/datasets,target=/datasets \
+		--mount type=bind,source=/data2,target=/data2 \
+		--gpus all \
+		-e DISPLAY=:0 \
+		-e QT_X11_NO_MITSHM=1 \
+		-e QT_QPA_PLATFORM="xcb" \
+		-v /tmp/.X11-unix:/tmp/.X11-unix \
+		-e QT_QPA_PLATFORM="xcb" \
+		-e NVIDIA_VISIBLE_DEVICES=all \
+		-e NVIDIA_DRIVER_CAPABILITIES=all \
+		-e LIBGL_ALWAYS_SOFTWARE=1 \
+		-e __GLX_VENDOR_LIBRARY_NAME=mesa \
+		swarm-slam bash
 	
 run-kimera-multi:
 	@docker run -it --rm \
