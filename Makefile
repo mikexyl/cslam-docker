@@ -1,12 +1,21 @@
-.PHONY: build-swarm-slam build-kimera-multi build-decoslam build-d2slam
+.PHONY: build-swarm-slam build-kimera-multi build-decoslam build-d2slam pull-d2slam-base build-d2slam-base
 
 build-swarm-slam:
 	@docker buildx build -t swarm-slam -f swarm-slam/Dockerfile .
 
-build-d2slam:
-	@cd d2slam/D2SLAM/docker && make pc
-	@docker build -t d2slam_mod -f d2slam/Dockerfile .
-	
+# D2SLAM base image. By default use HKUST's prebuilt image (pulled only if missing);
+# `make build-d2slam-base` compiles the same tag from the D2SLAM submodule instead.
+D2SLAM_BASE ?= hkustswarm/d2slam:x86
+
+pull-d2slam-base:
+	@docker image inspect $(D2SLAM_BASE) >/dev/null 2>&1 || docker pull $(D2SLAM_BASE)
+
+build-d2slam-base:
+	@cd d2slam/D2SLAM/docker && make amd64
+
+build-d2slam: pull-d2slam-base
+	@docker build -t d2slam_mod -f d2slam/Dockerfile --build-arg D2SLAM_BASE=$(D2SLAM_BASE) .
+
 build-kimera-multi:
 	@echo $(shell cat /home/mikexyl/.ssh/id_ed25519.base64)
 	@docker build -t kimera-multi -f kimera-multi/Dockerfile \
@@ -54,7 +63,7 @@ run-d2slam:
 		--name d2slam \
 		--cap-add=NET_ADMIN \
 		-u root \
-		d2slam bash
+		d2slam_mod bash
 
 run-decoslam:
 	@docker run -it --rm \

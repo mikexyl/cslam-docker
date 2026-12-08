@@ -114,7 +114,7 @@ feature_min_dist: 20
 #CNN
 cnn_use_onnx: 1
 enable_pca_superpoint: 1
-enable_pca_netvlad: 1
+enable_pca_netvlad: 0 # models/netvlad_pca.csv is not in D2SLAM 33165ff
 superpoint_pca_dims: 64
 netvlad_pca_dims: 1024
 cnn_enable_tensorrt: 0

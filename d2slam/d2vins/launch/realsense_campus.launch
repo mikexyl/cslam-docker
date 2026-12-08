@@ -112,6 +112,6 @@
     </node>
 
     <!-- decompress image topics -->
-    <node name="decompress_forward_infra1" pkg="image_transport" type="republish" args="compressed in:=/camera/infra1/image_rect_raw/compressed raw out:=/camera/infra1/image_rect_raw" />
-    <node name="decompress_forward_infra2" pkg="image_transport" type="republish" args="compressed in:=/camera/infra2/image_rect_raw/compressed raw out:=/camera/infra2/image_rect_raw" />
+    <node name="decompress_forward_infra1" pkg="image_transport" type="republish" args="compressed in:=/camera/infra1/image_rect_raw raw out:=/camera/infra1/image_rect_raw" />
+    <node name="decompress_forward_infra2" pkg="image_transport" type="republish" args="compressed in:=/camera/infra2/image_rect_raw raw out:=/camera/infra2/image_rect_raw" />
 </launch>

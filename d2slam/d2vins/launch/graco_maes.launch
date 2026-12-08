@@ -1,0 +1,35 @@
+<launch>
+    <!-- MAES wrapper around D2SLAM's own GRACO.launch: plays one GRACO bag and feeds D2SLAM
+         the 640x440 JPEG stereo images its GRACO configs expect (graco_resize.py). D2SLAM's
+         configs are used unchanged: GRACO_single_gnd.yaml for ground robots (the only ground
+         config) and GRACO_multi.yaml for aerial ones (upstream's multi-robot aerial config:
+         GRACO_single.yaml with looser loop acceptance, accept_loop_max_pos 10 m and
+         gravity_check_thres 0.1 rad). -->
+    <arg name="bag_file" />
+    <arg name="platform" default="ground" /> <!-- ground | aerial -->
+    <arg name="self_id" default="1" />
+    <arg name="rate" default="1.0" />
+    <arg name="start" default="0.0" />
+    <arg name="duration" default="9999.0" />
+    <!-- Seconds between advertising and playback, so d2vins has loaded its networks. -->
+    <arg name="delay" default="15" />
+
+    <include file="$(find d2vins)/launch/GRACO.launch" if="$(eval arg('platform') == 'ground')">
+        <arg name="config" value="$(find d2vins)/../config/GRACO/GRACO_single_gnd.yaml" />
+        <arg name="self_id" value="$(arg self_id)" />
+        <arg name="enable_loop" value="true" />
+        <arg name="enable_pgo" value="true" />
+    </include>
+    <include file="$(find d2vins)/launch/GRACO.launch" unless="$(eval arg('platform') == 'ground')">
+        <arg name="config" value="$(find d2vins)/../config/GRACO/GRACO_multi.yaml" />
+        <arg name="self_id" value="$(arg self_id)" />
+        <arg name="enable_loop" value="true" />
+        <arg name="enable_pgo" value="true" />
+    </include>
+
+    <node name="graco_resize" pkg="d2vins" type="graco_resize.py" output="screen" />
+
+    <!-- Only the topics D2SLAM uses: skips the LiDAR clouds and GT (~70 MB/s at 1x). -->
+    <node name="bag" pkg="rosbag" type="play" output="screen"
+          args="$(arg bag_file) --quiet --delay $(arg delay) --start $(arg start) --rate $(arg rate) --duration $(arg duration) --topics /camera_left/image_raw /camera_right/image_raw /gnss/imu" />
+</launch>
