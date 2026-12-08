@@ -89,6 +89,7 @@ COPY swarm-slam/launch /ros2_ws/src/cslam_experiments/launch
 COPY swarm-slam/config/graco_ground_stereo.yaml /ros2_ws/src/cslam_experiments/config/
 COPY swarm-slam/config/graco_aerial_stereo.yaml /ros2_ws/src/cslam_experiments/config/
 COPY swarm-slam/config/campus_realsense_high_recall.yaml /ros2_ws/src/cslam_experiments/config/
+COPY swarm-slam/config/campus_realsense_balanced.yaml /ros2_ws/src/cslam_experiments/config/
 
 COPY swarm-slam/resnet18_64.pth /ros2_ws/src/cslam/models/
 
