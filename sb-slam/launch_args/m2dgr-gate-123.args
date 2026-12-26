@@ -1,0 +1,47 @@
+# SB-SLAM launch arguments for MAES, one `name:=value` per line.
+# Written by make_launch_args.py from the paper run gate/jist-ds-noaug-lg-rematch-window100-realsense-mono-boundary0.1-consecutive-disabled-jist0.8-seqdiv-off-distlocal90-sim3-framerefine-argmax-20260803_225728_+0300
+# (m2dgr_gate_01_02_03_multi_robot.launch.py).
+# Not here: per-robot arguments the system config sets (play_bags, bag_rate, bag_playback_duration, start_zenoh_router, rerun_host, rerun_recording_id),
+# empty values (models.stereo_depth, stereo_depth.method),
+# and arguments the launch no longer has (vio_mode=mono).
+# The launch defaults have changed since this run, so every other value is passed.
+vio_dataset_name:=M2DGRRSXfeatJistDsNoAugLgWindow100
+distributed_dataset_name:=M2DGR
+vpr_model_type:=jist
+jist_frame_refinement:=true
+loop_closure.min_sim_score:=0.0
+use_external_odom:=false
+bag_start_delay:=30.0
+models.xfeat:=/sb_slam_models/xfeat_320x224_fp16.engine
+models.lightglue_frontend:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.lightglue_lcd:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.jist:=/sb_slam_models/JIST_r18_512_seqgem_frames_fp32.engine
+models.mixvpr:=/sb_slam_models/trt/mixvpr_resnet50_512d_fp16_sm120_trt10.13.engine
+descriptor_batch_size:=5
+descriptor_stride:=1
+verification_frame_batch_size:=50
+flush_period_s:=1.0
+loop_closure.alpha:=0.7
+loop_closure.min_sim_vlad:=0.8
+loop_closure.bow_skip_num:=1
+loop_closure.bow_batch_size:=100
+loop_closure.vlc_batch_size:=10
+loop_closure.loop_batch_size:=100
+loop_closure.loop_sync_sleep_time:=5
+loop_closure.comm_sleep_time:=5
+loop_closure.detection_batch_size:=30
+loop_closure.max_submap_size:=100
+loop_closure.max_submap_distance:=0.5
+loop_closure.adaptive_scoring_tau_max:=0.0
+loop_closure.adaptive_scoring_tau_min:=0.0
+loop_closure.adaptive_scoring_lambda:=0.1
+pgo_formulation:=sim3
+sim3_scale_sigma:=0.1
+sim3_odom_scale_sigma:=-1
+sim3_loop_scale_sigma:=-1
+sim3_inter_loop_scale_sigma:=-1
+belief_stage_switch_strategy:=random
+belief_stage_fixed_iterations:=10
+belief_republish_hellinger_threshold:=0.01
+visualization_mode:=minimal
+rerun_application_id:=m2dgr_gate123_jist08_rsmono_lg_window100_framerefine

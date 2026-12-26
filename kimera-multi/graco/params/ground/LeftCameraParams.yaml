@@ -1,0 +1,17 @@
+%YAML:1.0
+# GRACO Flir-BFS-U3-16S7C: intrinsics from ground-calibration/stereo.yaml scaled by 0.5 (images resized
+# from 1600x1100); T_BS = T_Imu_cam0 (body = IMU)
+camera_id: left_cam
+T_BS:
+  cols: 4
+  rows: 4
+  data:  [ 0.99985436, -0.00116148, -0.01702670, -0.11655291,
+           0.01702167, -0.00421530,  0.99984624,  0.01614558,
+          -0.00123307, -0.99999044, -0.00419492,  0.07950961,
+           0.00000000,  0.00000000,  0.00000000,  1.00000000]
+rate_hz: 20
+resolution: [800, 550]  # [width, height]
+camera_model: pinhole
+intrinsics: [470.431413, 469.277462, 399.331349, 279.397703]  # [fu, fv, cu, cv]
+distortion_model: radtan
+distortion_coefficients: [-0.1008504099655989, 0.08905706623788286, 0.0007516966627205781, -0.0011958374307601393]  # k1, k2, p1, p2

@@ -1,0 +1,19 @@
+# SB-SLAM launch arguments for MAES AL1 (GRACO aerial 1-2), one `name:=value` per line (2026-12-17).
+# The arguments of build_logs/sbslam_al1_20261211/run_al1.sh, i.e. the paper AL1 run's
+# resolved_launch_arguments (code-logs a12/jist-0.7-refine-lg-ds-noaug-sharedseq5-...-20260811_165057_+0300),
+# with the TensorRT engines MAES mounts at /sb_slam_models. Launch: ../launch/graco_aerial_01_02_maes.launch.py.
+# Not here: per-robot arguments the system config sets (active_robot_ids, aerial_0N_bag_path, play_bags,
+# bag_rate, bag_playback_duration, rerun_host, log_output_path).
+vio_dataset_name:=GrAcoStereoXfeatJistDsNoAug
+distributed_dataset_name:=GrAcoJistDynamic
+vpr_model_type:=jist
+vpr_similarity_threshold:=0.7
+jist_frame_refinement:=true
+stereo_depth.method:=VPI_CUDA
+bag_start_delay:=30.0
+models.xfeat:=/sb_slam_models/xfeat_320x224_fp16.engine
+models.lightglue_frontend:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.lightglue_lcd:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.jist:=/sb_slam_models/JIST_r18_512_seqgem_frames_fp32.engine
+models.mixvpr:=/sb_slam_models/trt/mixvpr_resnet50_512d_fp16_sm120_trt10.13.engine
+rerun_application_id:=graco_a12_jist07_sharedseq5

@@ -1,0 +1,10 @@
+# Kimera-Multi robot names for MAES GRACO runs (kimera_distributed robot_names_config:=robot_names_graco).
+# Kimera robot id N runs in namespace robotN; MAES robot id N plays dataset record N of the
+# team (e.g. GL: robot0 = ground-01 ... robot5 = ground-06; AL3: robot0 = aerial-05-40m ...).
+# Dataset names like "ground-01" are not valid ROS namespaces.
+robot0_name: robot0
+robot1_name: robot1
+robot2_name: robot2
+robot3_name: robot3
+robot4_name: robot4
+robot5_name: robot5

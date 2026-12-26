@@ -38,8 +38,13 @@ RUN apt update && apt install -y \
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 ENV PATH="/root/.cargo/bin:${PATH}"
 
-# Clone and build zenoh-plugin-dds (recommended for real robot deployment)
-RUN git clone https://github.com/eclipse-zenoh/zenoh-plugin-dds.git
+# Clone and build zenoh-plugin-dds (recommended for real robot deployment).
+# Pinned to the commit the current image was built with (v1.7.2-22, 2026-02-06), so a
+# rebuild doesn't silently pick up a newer zenoh; the repo's rust-toolchain.toml and
+# `cargo install --locked` pin the compiler and dependencies.
+ARG ZENOH_DDS_COMMIT=77273799d2df0d9246e6af47dc741209f785941c
+RUN git clone https://github.com/eclipse-zenoh/zenoh-plugin-dds.git && \
+    git -C zenoh-plugin-dds checkout ${ZENOH_DDS_COMMIT}
 
 RUN cd zenoh-plugin-dds && \
     cargo install --locked --path zenoh-bridge-dds

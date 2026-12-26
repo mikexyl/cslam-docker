@@ -1,0 +1,60 @@
+# Copy of graco-aerial-5678.args (2026-12-11) plus stereo_depth.method:=VPI_CUDA. The paper AL3 run left the
+# method empty, so the VIO profile default (OpenCV_SGBM) applied; the current Kimera-VIO aborts on SGBM
+# ("disparity scale is incorrect. Use VPI_CUDA or FastFoundationStereo"). Ground and campus pass VPI_CUDA.
+# Also vio_mode:=stereo, as the paper AL3 run (make_launch_args dropped it when the launch had no vio_mode;
+# the launch now defaults to mono, whose launch does not forward stereo_depth.method).
+# SB-SLAM launch arguments for MAES, one `name:=value` per line.
+# Written by make_launch_args.py from the paper run a5678/jist-ds-noaug-boundary0.1-consecutive-disabled-jist0.7-minsim0.85-distlocal30-cbs-pose3-rollback-random-20260812_222904_+0300
+# (graco_aerial_05_06_07_08_multi_robot.launch.py).
+# Not here: per-robot arguments the system config sets (play_bags, bag_rate, bag_playback_duration, start_zenoh_router, rerun_host, rerun_recording_id),
+# empty values (models.stereo_depth, stereo_depth.method),
+# and arguments the launch no longer has (vio_mode=stereo, enable_dcs=false).
+# The launch defaults have changed since this run, so every other value is passed.
+vio_dataset_name:=GrAcoStereoXfeatJistDsNoAug10m
+distributed_dataset_name:=GrAcoJistDynamic
+vpr_model_type:=jist
+jist_frame_refinement:=true
+use_external_odom:=false
+bag_start_delay:=30.0
+models.xfeat:=/sb_slam_models/xfeat_320x224_fp16.engine
+models.lightglue_frontend:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.lightglue_lcd:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.jist:=/sb_slam_models/JIST_r18_512_seqgem_frames_fp32.engine
+models.mixvpr:=/sb_slam_models/trt/mixvpr_resnet50_512d_fp16_sm120_trt10.13.engine
+descriptor_batch_size:=5
+descriptor_stride:=1
+verification_frame_batch_size:=50
+flush_period_s:=1.0
+loop_closure.alpha:=0.5
+loop_closure.min_sim_vlad:=0.7
+loop_closure.bow_skip_num:=1
+loop_closure.bow_batch_size:=50
+loop_closure.vlc_batch_size:=10
+loop_closure.comm_sleep_time:=5
+loop_closure.detection_batch_size:=50
+loop_closure.max_submap_size:=10
+loop_closure.max_submap_distance:=5
+loop_closure.adaptive_scoring_tau_max:=0.0
+loop_closure.adaptive_scoring_tau_min:=0.0
+loop_closure.adaptive_scoring_lambda:=0.0
+loop_closure.stereo_verification_method:=opengv_pnp
+loop_closure.teaser_noise_bound_m:=0.10
+loop_closure.teaser_min_scale:=0.5
+loop_closure.teaser_max_scale:=2.0
+loop_closure.orbslam3_reprojection_threshold_px:=15.0
+loop_closure.orbslam3_min_scale:=0.5
+loop_closure.orbslam3_max_scale:=2.0
+loop_closure.verified_scale_sigma:=0.10
+pgo_formulation:=sim3
+sim3_scale_sigma:=0.05
+sim3_odom_scale_sigma:=-1
+sim3_loop_scale_sigma:=-1
+sim3_inter_loop_scale_sigma:=-1
+sim3_pose_scale_prior_sigma:=0.1
+belief_stage_switch_strategy:=random
+belief_stage_fixed_iterations:=10
+belief_republish_hellinger_threshold:=0.01
+visualization_mode:=minimal
+rerun_application_id:=graco_a5678_jist07_ds_noaug
+stereo_depth.method:=VPI_CUDA
+vio_mode:=stereo

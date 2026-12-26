@@ -1,0 +1,55 @@
+%YAML:1.0
+File.version: "1.0"
+Camera.type: "PinHole"
+Camera1.fx: 9.238133209e+02
+Camera1.fy: 9.237934288e+02
+Camera1.cx: 8.125317535e+02
+Camera1.cy: 5.576388175e+02
+Camera1.k1: -9.871372335e-02
+Camera1.k2: 8.219706541e-02
+Camera1.p1: -9.929080337e-04
+Camera1.p2: 7.816602337e-04
+Camera2.fx: 9.253599471e+02
+Camera2.fy: 9.253689335e+02
+Camera2.cx: 7.987569949e+02
+Camera2.cy: 5.495523020e+02
+Camera2.k1: -9.818034161e-02
+Camera2.k2: 8.220981451e-02
+Camera2.p1: -7.937503820e-04
+Camera2.p2: 1.036049210e-03
+Camera.width: 1600
+Camera.height: 1100
+Camera.fps: 20
+Camera.RGB: 0
+Stereo.ThDepth: 60.0
+Stereo.T_c1_c2: !!opencv-matrix
+  rows: 4
+  cols: 4
+  dt: f
+  data: [0.999814458, -0.008250532, -0.017406300, 0.426331801, 0.008276682, 0.999964724, 0.001430845, 0.004262851, 0.017393880, -0.001574646, 0.999847475, 0.005859077, 0.000000000, 0.000000000, 0.000000000, 1.000000000]
+IMU.T_b_c1: !!opencv-matrix
+  rows: 4
+  cols: 4
+  dt: f
+  data: [-0.999952180, -0.005225390, -0.008265840, 0.217433550, -0.008278150, 0.002338980, 0.999963000, 0.046735070, -0.005205860, 0.999983610, -0.002382120, -0.011919910, 0.000000000, 0.000000000, 0.000000000, 1.000000000]
+IMU.InsertKFsWhenLost: 0
+IMU.NoiseGyro: 5.4260e-04
+IMU.NoiseAcc: 1.8745e-02
+IMU.GyroWalk: 1.0950e-05
+IMU.AccWalk: 6.4809e-04
+IMU.Frequency: 125.0
+ORBextractor.nFeatures: 1500
+ORBextractor.scaleFactor: 1.2
+ORBextractor.nLevels: 8
+ORBextractor.iniThFAST: 20
+ORBextractor.minThFAST: 7
+Viewer.KeyFrameSize: 0.05
+Viewer.KeyFrameLineWidth: 1.0
+Viewer.GraphLineWidth: 0.9
+Viewer.PointSize: 2.0
+Viewer.CameraSize: 0.08
+Viewer.CameraLineWidth: 3.0
+Viewer.ViewpointX: 0.0
+Viewer.ViewpointY: -0.7
+Viewer.ViewpointZ: -3.5
+Viewer.ViewpointF: 500.0

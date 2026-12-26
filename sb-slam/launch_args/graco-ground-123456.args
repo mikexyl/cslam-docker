@@ -1,0 +1,54 @@
+# SB-SLAM launch arguments for MAES, one `name:=value` per line.
+# Written by make_launch_args.py from the paper run g123456/vpi-cuda-jist08-refine-opengv-pose3-cbs45822dd-q0p3-nosync-nofilter-20260811_120250_+0300
+# (graco_ground_01_02_03_04_05_06_multi_robot.launch.py).
+# Not here: per-robot arguments the system config sets (play_bags, bag_rate, bag_playback_duration, start_zenoh_router, rerun_host, rerun_recording_id),
+# empty values (models.stereo_depth),
+# and arguments the launch no longer has (vio_mode=stereo).
+# The launch defaults have changed since this run, so every other value is passed.
+vio_dataset_name:=GrAcoGndStereoXfeatJistDsNoAugNoLg
+distributed_dataset_name:=GrAcoStereoJist08
+vpr_model_type:=jist
+jist_frame_refinement:=true
+loop_closure.min_sim_score:=0.0
+use_external_odom:=false
+bag_start_delay:=30.0
+models.xfeat:=/sb_slam_models/xfeat_320x224_fp16.engine
+models.lightglue_frontend:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.lightglue_lcd:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.jist:=/sb_slam_models/JIST_r18_512_seqgem_frames_fp32.engine
+models.mixvpr:=/sb_slam_models/trt/mixvpr_resnet50_512d_fp16_sm120_trt10.13.engine
+stereo_depth.method:=VPI_CUDA
+descriptor_batch_size:=5
+descriptor_stride:=1
+verification_frame_batch_size:=50
+flush_period_s:=1.0
+loop_closure.alpha:=0.5
+loop_closure.bow_skip_num:=1
+loop_closure.bow_batch_size:=50
+loop_closure.vlc_batch_size:=10
+loop_closure.comm_sleep_time:=5
+loop_closure.detection_batch_size:=50
+loop_closure.max_submap_size:=10
+loop_closure.max_submap_distance:=5
+loop_closure.adaptive_scoring_tau_max:=0.01
+loop_closure.adaptive_scoring_tau_min:=0.01
+loop_closure.adaptive_scoring_lambda:=1.0
+loop_closure.stereo_verification_method:=opengv_pnp
+loop_closure.teaser_noise_bound_m:=0.10
+loop_closure.teaser_min_scale:=0.5
+loop_closure.teaser_max_scale:=2.0
+loop_closure.orbslam3_reprojection_threshold_px:=15.0
+loop_closure.orbslam3_min_scale:=0.5
+loop_closure.orbslam3_max_scale:=2.0
+loop_closure.verified_scale_sigma:=0.10
+pgo_formulation:=pose3
+sim3_scale_sigma:=0.1
+sim3_odom_scale_sigma:=-1
+sim3_loop_scale_sigma:=-1
+sim3_inter_loop_scale_sigma:=-1
+sim3_pose_scale_prior_sigma:=-1
+belief_stage_switch_strategy:=random
+belief_stage_fixed_iterations:=10
+belief_republish_hellinger_threshold:=0.01
+visualization_mode:=minimal
+rerun_application_id:=graco_g123456_vpi_jist08_refine_opengv_pose3_cbs45822dd_nosync

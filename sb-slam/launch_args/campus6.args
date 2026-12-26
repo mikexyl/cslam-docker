@@ -1,0 +1,30 @@
+# SB-SLAM launch arguments for MAES campus6, one `name:=value` per line.
+# SB-SLAM's default mode since 2026-12-10: JIST place recognition with frame refinement,
+# similarity threshold 0.8, profile D455_JistAugDs_LightGlueRematch_I2_Covis1 (covisibility
+# limit off). The paper's campus run of this mode,
+# code-logs/campus/campus_jist08_refine_nocovis_opengv_beliefhuber_nodcs_nosoft_20260814_172035_+0300,
+# did not record its launch arguments, so the rest are those of the previous file
+# (campus6-mixvpr04-i3.args, from the 2026-08-16 MixVPR 0.4 run): VPI CUDA stereo depth,
+# OpenGV PnP verification, Sim3 CBS, random belief stages. Every other argument keeps the
+# default of campus_six_robot.launch.py.
+# Not here: per-robot arguments the system config sets (active_robot_ids, <robot>_bag_path,
+# play_bags, bag_rate, shutdown_after_replay, shutdown_replay_duration, start_zenoh_router,
+# rerun_host, log_output_path) and the run's own log path and Rerun recording id.
+# Model paths point at /sb_slam_models, where the system config mounts the engines. Frame
+# refinement needs the JIST engine with frame outputs (seqgem_frames), not seqgem_simplified.
+vio_mode:=stereo
+vio_params_folder:=/workspaces/sb_slam_ros2_ws/install/kimera_vio_ros/share/kimera_vio_ros/param/D455_JistAugDs_LightGlueRematch_I2_Covis1
+vpr_model_type:=jist
+models.xfeat:=/sb_slam_models/xfeat_320x224_fp16.engine
+models.lightglue_frontend:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.lightglue_lcd:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.jist:=/sb_slam_models/JIST_r18_512_seqgem_frames_fp32.engine
+jist_frame_refinement:=true
+stereo_depth.method:=VPI_CUDA
+loop_closure.min_sim_vlad:=0.8
+loop_closure.stereo_verification_method:=opengv_pnp
+pgo_formulation:=sim3
+belief_stage_switch_strategy:=random
+belief_stage_fixed_iterations:=10
+belief_republish_hellinger_threshold:=0.01
+rerun_application_id:=campus_jist08_refine_vpi

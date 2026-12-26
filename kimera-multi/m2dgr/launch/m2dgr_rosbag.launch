@@ -1,0 +1,16 @@
+<!-- Play one M2DGR ROS1 bag into robot namespace `ns`: the RealSense color stream and the
+     Handsfree IMU only (no fisheye cameras, lidar, events or GNSS). No clock_publisher, as in
+     kimera-multi/graco/launch/graco_rosbag.launch: gate_01/02 and gate_03 were recorded days
+     apart, so every node runs on wall time and stamps stay the bag's own. The node name is
+     unique per robot because every robot shares one ROS master. -->
+<launch>
+  <arg name="bagfile" />
+  <arg name="ns" />
+  <arg name="rate" default="1.0" />
+
+  <node pkg="rosbag" type="play" name="player_$(arg ns)" output="screen"
+        args="$(arg bagfile) -r $(arg rate) --topics /camera/color/image_raw/compressed /handsfree/imu">
+    <remap from="/camera/color/image_raw/compressed" to="/$(arg ns)/camera/color/image_raw/compressed" />
+    <remap from="/handsfree/imu"                     to="/$(arg ns)/handsfree/imu" />
+  </node>
+</launch>

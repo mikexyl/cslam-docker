@@ -1,4 +1,4 @@
-.PHONY: build-swarm-slam build-kimera-multi build-decoslam build-d2slam pull-d2slam-base build-d2slam-base
+.PHONY: build-swarm-slam build-kimera-multi kimera-multi-vocab build-decoslam build-d2slam pull-d2slam-base build-d2slam-base
 
 build-swarm-slam:
 	@docker buildx build -t swarm-slam -f swarm-slam/Dockerfile .
@@ -16,11 +16,44 @@ build-d2slam-base:
 build-d2slam: pull-d2slam-base
 	@docker build -t d2slam_mod -f d2slam/Dockerfile --build-arg D2SLAM_BASE=$(D2SLAM_BASE) .
 
-build-kimera-multi:
-	@echo $(shell cat /home/mikexyl/.ssh/id_ed25519.base64)
-	@docker build -t kimera-multi -f kimera-multi/Dockerfile \
-		--build-arg SSH_PRIVATE_KEY_BASE64="$(shell cat /home/mikexyl/.ssh/id_ed25519.base64)" \
-		.
+# Kimera-Multi's ORB vocabulary. Upstream's Google Drive link is dead (404), so vocab.zip is copied
+# out of an image that already has it (kimera-multi-deploy, or kimera-multi once built) and then
+# checked against the original file's hash. It is gitignored (32 MB).
+KIMERA_VOCAB := kimera-multi/copy/vocab.zip
+KIMERA_VOCAB_SHA256 := 689a4740a93efbe09311b112fb2f547005733e548060a4545ff7a52ea3409fa7
+VOCAB_IMAGE ?= kimera-multi-deploy
+
+kimera-multi-vocab:
+	@if [ ! -f $(KIMERA_VOCAB) ]; then \
+		cid=$$(docker create $(VOCAB_IMAGE)) || exit 1; \
+		docker cp $$cid:/root/catkin_ws/src/kimera_multi_lcd/vocab.zip $(KIMERA_VOCAB); rc=$$?; \
+		docker rm $$cid >/dev/null; exit $$rc; \
+	fi
+	@echo "$(KIMERA_VOCAB_SHA256)  $(KIMERA_VOCAB)" | sha256sum -c --quiet
+
+build-kimera-multi: kimera-multi-vocab
+	@docker build -t kimera-multi -f kimera-multi/Dockerfile kimera-multi
+
+# SB-SLAM. sb-slam-ros2 is built from the SB-SLAM workspace's own Dockerfile, from the sources in
+# SB_SLAM_WS/src, for this machine's GPU (compute capability from nvidia-smi, e.g. 12.0 for an
+# RTX 5080; 8.9 if nvidia-smi is missing). sb-slam adds the MAES fixes in sb-slam/Dockerfile.
+# vilib goes through FindCUDA, which in the image's CMake 3.22 only parses single-digit majors, so
+# GPUs from 10.0 on give it compute_90 PTX, which the driver compiles for them when it loads.
+.PHONY: build-sb-slam-base build-sb-slam
+SB_SLAM_WS ?= $(HOME)/workspaces/maes_ws/sb_slam_ros2_ws
+SB_SLAM_GPU_CC ?= $(or $(shell nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | head -n1),8.9)
+SB_SLAM_VILIB_CC ?= $(if $(filter 1%,$(word 1,$(subst ., ,$(SB_SLAM_GPU_CC)))),9.0+PTX,$(SB_SLAM_GPU_CC))
+SB_SLAM_BUILD_ARGS ?=
+
+build-sb-slam-base:
+	@docker build -t sb-slam-ros2 -f $(SB_SLAM_WS)/src/sb_slam_ros2/docker/Dockerfile \
+		--build-arg CUDA_ARCHITECTURES=$(subst .,,$(SB_SLAM_GPU_CC)) \
+		--build-arg VILIB_CUDA_ARCHITECTURES=$(SB_SLAM_VILIB_CC) \
+		$(SB_SLAM_BUILD_ARGS) --progress=plain \
+		$(SB_SLAM_WS)
+
+build-sb-slam: build-sb-slam-base
+	@docker build -t sb-slam -f sb-slam/Dockerfile sb-slam
 
 build-decoslam:
 	@docker build -t decoslam -f decoslam/Dockerfile .

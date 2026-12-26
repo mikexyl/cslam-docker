@@ -1,0 +1,26 @@
+# SB-SLAM launch arguments for MAES campus6, one `name:=value` per line.
+# These are the overrides of the latest campus run on this machine,
+# code-logs/campus/mixvpr0.4-boundary0.1-i3-vpi-cuda-opengv-sim3-bwreduce-zenoh-20260816_181159_+0300,
+# made by campus_six_robot_mixvpr04_i3_vpi_server_148_zenoh.launch.py. That run's
+# experiment_setup.yaml does not list the resolved launch arguments, so every other
+# argument keeps the current default of campus_six_robot.launch.py.
+# Not here: per-robot arguments the system config sets (active_robot_ids, <robot>_bag_path,
+# play_bags, bag_rate, shutdown_after_replay, shutdown_replay_duration, start_zenoh_router,
+# rerun_host, log_output_path) and the run's own log path and Rerun recording id.
+# Model paths point at /sb_slam_models, where the system config mounts that run's engines.
+vio_mode:=stereo
+vio_params_folder:=/workspaces/sb_slam_ros2_ws/install/kimera_vio_ros/share/kimera_vio_ros/param/D455_MixVPR_SeqInterval3
+vpr_model_type:=mixvpr
+models.xfeat:=/sb_slam_models/xfeat_320x224_fp16.engine
+models.lightglue_frontend:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.lightglue_lcd:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.mixvpr:=/sb_slam_models/trt/mixvpr_resnet50_512d_fp16_sm120_trt10.13.engine
+jist_frame_refinement:=false
+stereo_depth.method:=VPI_CUDA
+loop_closure.min_sim_vlad:=0.4
+loop_closure.stereo_verification_method:=opengv_pnp
+pgo_formulation:=sim3
+belief_stage_switch_strategy:=random
+belief_stage_fixed_iterations:=10
+belief_republish_hellinger_threshold:=0.01
+rerun_application_id:=campus_mixvpr04_i3_vpi_bwreduce

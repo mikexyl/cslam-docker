@@ -1,0 +1,39 @@
+# Kalibr-format stereo calibration converted from
+# /data3/mikexyl/graco-calib-20261126/stereo-only/cfg/aerial-ba-fulls/orb.yaml (copy: orb.yaml.source).
+# Camera1 -> cam0 (left), Camera2 -> cam1 (right); T_cam1_cam0 = inv(Stereo.T_c1_c2), T_cam0_cam1 = Stereo.T_c1_c2.
+# The camera-IMU transform there (IMU.T_b_c1) equals GRACO's official T_Imu_cam0, so the TF is unchanged.
+
+cam0:
+  rostopic: /camera_left/image_raw
+  rate_hz: 20
+  camera_model: pinhole
+  distortion_model: radial-tangential
+  intrinsics: [923.8133209, 923.7934288, 812.5317535, 557.6388175] #fu, fv, cu, cv
+  distortion_coeffs: [-0.09871372335, 0.08219706541, -0.0009929080337, 0.0007816602337]  # k1, k2, r1, r2
+  resolution: [1600, 1100]
+
+cam1:
+  rostopic: /camera_right/image_raw
+  rate_hz: 20
+  camera_model: pinhole
+  distortion_model: radial-tangential
+  intrinsics: [925.3599471, 925.3689335, 798.7569949, 549.552302] #fu, fv, cu, cv
+  distortion_coeffs: [-0.09818034161, 0.08220981451, -0.000793750382, 0.00103604921]  # k1, k2, r1, r2
+  resolution: [1600, 1100]
+
+# Stereo extrinsics
+T_cam1_cam0:
+  cols: 4
+  rows: 4
+  data: [  0.999814457,  0.008276682,  0.017393881, -0.426389892,
+          -0.008250532,  0.999964724, -0.001574646, -0.000736011,
+          -0.017406299,  0.001430845,  0.999847475,  0.001556576,
+           0.000000000,  0.000000000,  0.000000000,  1.000000000 ]
+
+T_cam0_cam1:
+  cols: 4
+  rows: 4
+  data: [  0.999814458, -0.008250532, -0.017406300,  0.426331801,
+           0.008276682,  0.999964724,  0.001430845,  0.004262851,
+           0.017393880, -0.001574646,  0.999847475,  0.005859077,
+           0.000000000,  0.000000000,  0.000000000,  1.000000000 ]

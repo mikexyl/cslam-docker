@@ -1,0 +1,56 @@
+<!-- Kimera-VIO for one M2DGR robot in Kimera-Multi, monocular: the RealSense color camera
+     (M2DGR "Cam-pinhole-color", 640x480) + /handsfree/imu, as in SB-SLAM's own M2DGR setup.
+     Same arguments as kimera-multi/graco/launch/kimera_vio_graco.launch (upstream's
+     kimera_vio_jackal.launch arguments, wall time, no external odometry), except:
+     - params: /kimera_m2dgr/params (D455 set + SB-SLAM's M2DGR pipeline/backend/IMU and the
+       official color calibration, see make_params.py); PipelineParams selects the mono frontend
+     - images: the bag's JPEG color stream is decompressed (image_transport republish); Kimera
+       converts BGR to gray itself; no resize (640x480 like D455)
+     - right_cam_topic is not subscribed by the monocular pipeline. -->
+<!-- Copy of kimera_vio_m2dgr.launch (2026-12-10) with params_pnp/: LCD pose recovery by PnP, which the
+     monocular frontend needs. -->
+<launch>
+  <arg name="robot_name" />
+  <arg name="robot_id" />
+
+  <group ns="$(arg robot_name)">
+    <include file="$(find kimera_vio_ros)/launch/kimera_vio_ros.launch">
+      <arg name="robot_id"                value="$(arg robot_id)" />
+      <arg name="multirobot"              value="true" />
+      <arg name="online"                  value="true" />
+      <arg name="should_use_sim_time"     value="false" />
+      <arg name="params_folder"           value="/kimera_m2dgr/params_pnp" />
+      <arg name="path_to_vocab"           value="$(find kimera_multi_lcd)/vocab/mit_voc.yml" />
+      <arg name="bow_batch_size"          value="10" />
+      <arg name="bow_skip_num"            value="2" />
+      <arg name="publish_vlc_frames"      value="true" />
+      <arg name="do_coarse_temporal_sync" value="false" />
+      <arg name="do_fine_temporal_sync"   value="false" />
+      <arg name="use_external_odom"       value="false" />
+      <arg name="use_lcd"                 value="true" />
+      <arg name="lcd_no_optimize"         value="true" />
+      <arg name="lcd_no_detection"        value="false" />
+      <arg name="lcd_disable_stereo_match_depth_check" value="true" />
+      <arg name="no_incremental_pose"     value="true" />
+      <arg name="visualize"               value="true" />
+      <arg name="viz_type"                value="2" />
+      <arg name="use_rviz"                value="true" />
+      <arg name="log_gt_data"             value="true" />
+      <arg name="verbosity"               value="0" />
+      <arg name="left_cam_topic"          value="/$(arg robot_name)/camera/color/image_dec" />
+      <arg name="right_cam_topic"         value="/$(arg robot_name)/camera/unused/image_raw" />
+      <arg name="imu_topic"               value="/$(arg robot_name)/handsfree/imu" />
+      <arg name="map_frame_id"            value="$(arg robot_name)/map" />
+      <arg name="base_link_frame_id"      value="$(arg robot_name)/base_link" />
+      <arg name="odom_frame_id"           value="$(arg robot_name)/odom" />
+      <arg name="left_cam_frame_id"       value="$(arg robot_name)/camera_left" />
+      <arg name="right_cam_frame_id"      value="$(arg robot_name)/camera_right" />
+    </include>
+
+    <!-- JPEG -> raw bgr8 (subscribes .../image_raw/compressed). -->
+    <node pkg="image_transport" type="republish" name="decompress_color" args="compressed raw">
+      <remap from="in"  to="/$(arg robot_name)/camera/color/image_raw" />
+      <remap from="out" to="/$(arg robot_name)/camera/color/image_dec" />
+    </node>
+  </group>
+</launch>

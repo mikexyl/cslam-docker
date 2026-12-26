@@ -1,97 +1,98 @@
-FROM cuda-ros-base:noetic
+# Kimera-Multi image for MAES (tag: kimera-multi), built with `make build-kimera-multi`.
+#
+# This is upstream's docker/ setup (MIT-SPARK/Kimera-Multi @ 814bfe2), with these local fixes:
+#   - kimera_pgmo pinned to v1.0.0 in copy/kimera_multi_https.repos (master no longer builds here)
+#   - opengv_catkin cloned from MIT-SPARK (same source tree): upstream's nathanhhughes repo is gone
+#   - the ORB vocabulary comes from copy/vocab.zip: upstream's Google Drive link is dead
+#   - mesh_tools submodules (HighFive) initialised explicitly instead of `vcs import --recursive`
+#   - `unzip -o` so the vocabulary step can be re-run
+#   - copy/kimera_semantics.patch accepts any OpenCV instead of exactly 3.4.2
+# Keep the instructions below unchanged where possible: the catkin build takes about an hour, and
+# Docker can only reuse its cache while every earlier instruction matches.
+#FROM ros:melodic
+FROM ros:noetic
 
-ENV ROS_DISTRO=noetic
+# timedatectl list-timezones
+ENV TZ=America/New_York
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
-ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update
+RUN apt-get upgrade -y
+RUN apt-get install -q -y --no-install-recommends apt-utils
+RUN apt-get install -q -y --no-install-recommends net-tools iproute2 iputils-ping
+RUN apt-get install -q -y --no-install-recommends git tmux vim neovim
+# needed for system dependencies
+RUN apt-get install -q -y --no-install-recommends \
+      cmake build-essential unzip pkg-config autoconf \
+      libboost-all-dev \
+      libjpeg-dev libpng-dev libtiff-dev \
+      libvtk6-dev libgtk-3-dev \
+      libatlas-base-dev gfortran \
+      libparmetis-dev \
+      python3-wstool python3-catkin-tools python3-pip
+# needed for misc ros pacakges; can be simplified for lighter container
+RUN apt-get install -q -y --no-install-recommends ros-noetic-desktop-full
+# needed for mesh_rviz_plugins
+RUN apt-get install -q -y --no-install-recommends \
+      ros-noetic-image-geometry ros-noetic-pcl-ros ros-noetic-cv-bridge
+# needed for gtsam
+RUN apt-get install -q -y --no-install-recommends libtbb-dev
+# needed catkin build
+RUN apt-get install -q -y --no-install-recommends libtool
+# needed 
+RUN apt install opencl-headers ocl-icd-opencl-dev -y
+# needed for tmux launch scripts
+RUN apt-get install tmuxp python3-vcstool -y
+# needed for downloading vocab file
+RUN apt-get install wget unzip -y
+# clean up
+RUN apt-get autoremove -y
+RUN apt-get clean
+#RUN rm -rf /var/lib/apt/lists/*
 
-RUN apt-get update && \
-    apt-get install -y openssh-client && \
-    rm -rf /var/lib/apt/lists/* 
+ENV ROS_DIR=/opt/ros/${ROS_DISTRO}
+ENV HOME=/root/
+ENV WORKSPACE=/root/catkin_ws
+RUN mkdir -p $WORKSPACE/src
 
-ARG SSH_PRIVATE_KEY_BASE64
-RUN mkdir /root/.ssh && \
-    echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d > /root/.ssh/id_ed25519 && \
-    chmod 600 /root/.ssh/id_ed25519 && \
-    ssh-keyscan github.com > /root/.ssh/known_hosts
+WORKDIR $WORKSPACE/src
 
-RUN apt update && apt install -y --no-install-recommends \
-    sudo git python3-vcstool wget \
-    && rm -rf /var/lib/apt/lists/*
+# Install kimera-multi dependencies
+RUN git clone https://github.com/MIT-SPARK/Kimera-Multi.git
+RUN bash Kimera-Multi/install/dependencies.sh
 
-# Create workspace
-RUN mkdir -p catkin_ws/src && \
-    cd catkin_ws/src/ && \
-    git clone git@github.com:MIT-SPARK/Kimera-Multi.git kimera_multi && \
-    # For full install
-    vcs import . --input kimera_multi/kimera_multi.repos --recursive
+# Clone source code
+COPY "./copy/kimera_multi_https.repos" .
+RUN vcs import . --input kimera_multi_https.repos
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends apt-utils && \
-    apt-get install -y cmake && \
-    apt-get install -y libboost-all-dev && \
-    apt-get install -y \
-        build-essential unzip pkg-config \
-        libjpeg-dev libpng-dev libtiff-dev \
-        libvtk6-dev \
-        libgtk-3-dev \
-        libparmetis-dev \
-        libatlas-base-dev \
-    gfortran && \
-    apt-get install -y libtbb-dev && \
-    apt-get install -y libgflags-dev libgoogle-glog-dev && \
-    apt-get install -y python3-wstool python3-catkin-tools ros-$ROS_DISTRO-cmake-modules protobuf-compiler autoconf && \
-    rm -rf /var/lib/apt/lists/*
+# Initialize submodules (e.g. HighFive inside mesh_tools)
+RUN cd mesh_tools && git submodule update --init --recursive
 
-RUN apt update && \
-    apt install -y ros-$ROS_DISTRO-ompl && \
-    apt-get install -y build-essential cmake-gui libsuitesparse-dev && \
-    rm -rf /var/lib/apt/lists/*
+# Apply patches
+COPY "./copy/kimera_multi_lcd.patch" /root
+COPY "./copy/kimera_semantics.patch" /root
+WORKDIR $WORKSPACE/src/kimera_multi_lcd
+RUN git apply /root/kimera_multi_lcd.patch
+WORKDIR $WORKSPACE/src/kimera_semantics
+RUN git apply /root/kimera_semantics.patch
 
-WORKDIR /catkin_ws
-RUN catkin config --extend /opt/ros/$ROS_DISTRO && \
-    catkin config -a --cmake-args -DCMAKE_BUILD_TYPE=Release -DGTSAM_TANGENT_PREINTEGRATION=OFF -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF -DOPENGV_BUILD_WITH_MARCH_NATIVE=OFF && \
-    catkin build --continue -s -j12 opencv3_catkin
-RUN catkin build --continue -s -j12 gtsam
+# catkin build
+SHELL ["/bin/bash", "-c"]
+WORKDIR ${WORKSPACE}
+RUN catkin init
+RUN catkin config -a --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo -DGTSAM_TANGENT_PREINTEGRATION=OFF -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF -DOPENGV_BUILD_WITH_MARCH_NATIVE=OFF
+RUN catkin config --merge-devel
+RUN source $ROS_DIR/setup.bash && catkin build -c -s -j6
 
-RUN apt update && \
-    apt install -y libprotobuf-dev && \
-    rm -rf /var/lib/apt/lists/* && \
-    catkin build --continue -s -j12 voxblox
-RUN catkin build --continue -s -j12 kimera_vio
+# Vocabulary file. Upstream downloads it with
+#   gdown 'https://drive.google.com/uc?export=download&confirm=9iBg&id=1N4y0HbgA3PHQ73ZxFJvy5dgvV_0cTBYF'
+# but that Drive file now returns 404. copy/vocab.zip is the same file (sha256 689a4740…),
+# provided by `make kimera-multi-vocab` in ../Makefile.
+WORKDIR ${WORKSPACE}/src/kimera_multi_lcd
+COPY "./copy/vocab.zip" .
+RUN unzip -o vocab.zip
 
-RUN apt update && apt install -y \
-    ros-$ROS_DISTRO-rviz \
-    ros-$ROS_DISTRO-cv-bridge \
-    ros-$ROS_DISTRO-image-geometry \
-    ros-$ROS_DISTRO-tf-conversions \
-    ros-$ROS_DISTRO-camera-info-manager \
-    ros-$ROS_DISTRO-eigen-conversions \
-    ocl-icd-libopencl1 \
-    nvidia-opencl-dev \
-    clinfo \
-    opencl-headers \
-    ros-$ROS_DISTRO-pcl-ros && \
-    rm -rf /var/lib/apt/lists/*
+WORKDIR /root
 
-RUN cd / && \ 
-    git clone --recursive https://github.com/KhronosGroup/OpenCL-CLHPP && \
-    git clone https://github.com/KhronosGroup/OpenCL-ICD-Loader && \
-    git clone https://github.com/KhronosGroup/OpenCL-Headers && \
-    rm -rf build/pose_graph_tools
-
-RUN catkin build --continue -s -j12 rviz_map_plugin
-RUN catkin build --continue -s -j12 pose_graph_tools
-
-RUN apt update && apt install -y ros-$ROS_DISTRO-depth-image-proc && \
-    rm -rf /var/lib/apt/lists/*
-
-RUN catkin build --continue -s -j12  
-
-RUN apt update && apt install -y tmuxp tmux && \
-    rm -rf /var/lib/apt/lists/* 
-
-COPY kimera-multi/start.sh /start.sh
-
-COPY ros_entrypoint.sh /ros_entrypoint.sh
-ENTRYPOINT [ "/ros_entrypoint.sh" ]
-CMD [ "bash" ]
+COPY "./copy/entrypoint.bash" /
+ENTRYPOINT ["/entrypoint.bash"]

@@ -1,0 +1,15 @@
+<!-- Play one GRACO ROS1 bag into robot namespace `ns` (stereo + IMU only; GT, GNSS and lidar
+     are not played). No clock_publisher: see kimera_vio_graco.launch. The node name is unique
+     per robot because every robot shares one ROS master. -->
+<launch>
+  <arg name="bagfile" />
+  <arg name="ns" />
+  <arg name="rate" default="1.0" />
+
+  <node pkg="rosbag" type="play" name="player_$(arg ns)" output="screen"
+        args="$(arg bagfile) -r $(arg rate) --topics /camera_left/image_raw /camera_right/image_raw /gnss/imu">
+    <remap from="/camera_left/image_raw"  to="/$(arg ns)/camera_left/image_raw" />
+    <remap from="/camera_right/image_raw" to="/$(arg ns)/camera_right/image_raw" />
+    <remap from="/gnss/imu"               to="/$(arg ns)/gnss/imu" />
+  </node>
+</launch>
