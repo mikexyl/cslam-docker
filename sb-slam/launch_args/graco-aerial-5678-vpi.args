@@ -1,3 +1,4 @@
+# distributed_dataset_name is GrAcoJistDynamic with at least 32 monocular inliers per loop (../loop_closure_params/).
 # Copy of graco-aerial-5678.args (2026-12-11) plus stereo_depth.method:=VPI_CUDA. The paper AL3 run left the
 # method empty, so the VIO profile default (OpenCV_SGBM) applied; the current Kimera-VIO aborts on SGBM
 # ("disparity scale is incorrect. Use VPI_CUDA or FastFoundationStereo"). Ground and campus pass VPI_CUDA.
@@ -11,7 +12,7 @@
 # and arguments the launch no longer has (vio_mode=stereo, enable_dcs=false).
 # The launch defaults have changed since this run, so every other value is passed.
 vio_dataset_name:=GrAcoStereoXfeatJistDsNoAug10m
-distributed_dataset_name:=GrAcoJistDynamic
+distributed_dataset_name:=GrAcoJistDynamicMono32
 vpr_model_type:=jist
 jist_frame_refinement:=true
 use_external_odom:=false

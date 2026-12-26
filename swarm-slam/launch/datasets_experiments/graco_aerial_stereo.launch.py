@@ -11,11 +11,12 @@ from launch.actions import (
     IncludeLaunchDescription,
 )
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch_ros.actions import Node
+from launch_ros.actions import Node, SetParameter
 from launch.substitutions import LaunchConfiguration
 
 
 def launch_setup(context, *args, **kwargs):
+    use_sim_time = LaunchConfiguration("use_sim_time").perform(context)
     robot_id = LaunchConfiguration("robot_id").perform(context)
     namespace = "/r" + robot_id
 
@@ -105,6 +106,9 @@ def launch_setup(context, *args, **kwargs):
     )
 
     schedule = []
+    if use_sim_time.lower() == "true":
+        # every node started below runs on the bag's /clock
+        schedule.append(SetParameter(name="use_sim_time", value=True))
 
     schedule.append(PushLaunchConfigurations())
     schedule.append(cslam_proc)
@@ -145,6 +149,12 @@ def generate_launch_description():
                 description="",
             ),
             DeclareLaunchArgument("rate", default_value="1.0", description="Bag rate"),
+            DeclareLaunchArgument(
+                "use_sim_time",
+                default_value="true",
+                description="Run every node on the bag's clock; false: on wall time, "
+                "except the nodes that always use the bag's clock",
+            ),
             OpaqueFunction(function=launch_setup),
         ]
     )

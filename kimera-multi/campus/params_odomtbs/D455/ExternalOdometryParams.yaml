@@ -7,7 +7,7 @@
 # base z = VIO gravity-up. The previous value, copied from Kimera-Multi params/D455, was 60-63 deg
 # off and cost VIO 6-19% of its scale.
 # Kimera-Multi copy (2026-12-11): MAES mounts this file read-only over the agent-kimera-multi image's
-# /root/catkin_ws/src/Kimera-Multi/params/D455/ExternalOdometryParams.yaml (system/kimera-multi-campus6*.yaml).
+# /root/catkin_ws/src/Kimera-Multi/params/D455/ExternalOdometryParams.yaml (system/kimera-multi-campus.yaml).
 # Camera, IMU and body frame there are identical to SB-SLAM's D455 profile, so the same T_BS applies.
 T_BS:
   cols: 4

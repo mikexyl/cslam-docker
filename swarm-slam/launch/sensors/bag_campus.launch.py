@@ -25,6 +25,7 @@ def launch_setup(context, *args, **kwargs):
     rate = float(LaunchConfiguration("rate").perform(context))
     bag_start_delay = float(LaunchConfiguration("bag_start_delay").perform(context))
     bag_start_delay /= rate
+    publish_clock = LaunchConfiguration("publish_clock").perform(context).lower() == "true"
 
     return [
         IncludeLaunchDescription(
@@ -67,6 +68,7 @@ def launch_setup(context, *args, **kwargs):
                 LaunchConfiguration("bag_file").perform(context),
                 "-r",
                 LaunchConfiguration("rate"),
+                *(["--clock", "100"] if publish_clock else []),
                 "--remap",
                 # fmt: off
                 "/"+LaunchConfiguration("robot_name").perform(context)+"/forward/color/image_raw/compressed:=" + LaunchConfiguration("namespace").perform(context)+"/color/image_raw/compressed",
@@ -102,6 +104,9 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument(
                 "duration", default_value="2000.0", description="duration in seconds"
+            ),
+            DeclareLaunchArgument(
+                "publish_clock", default_value="false", description="publish /clock at 100 Hz"
             ),
             OpaqueFunction(function=launch_setup),
         ]

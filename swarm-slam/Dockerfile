@@ -49,11 +49,18 @@ RUN git clone https://github.com/eclipse-zenoh/zenoh-plugin-dds.git && \
 RUN cd zenoh-plugin-dds && \
     cargo install --locked --path zenoh-bridge-dds
 
-# Clone Swarm-SLAM packages
+# Clone Swarm-SLAM packages, pinned to the commits the current image was built with
+# (2026-02-11), so a rebuild benchmarks the same Swarm-SLAM.
+ARG CSLAM_COMMIT=fccf88765167431d293a1245c19411fd874f937d
+ARG CSLAM_EXPERIMENTS_COMMIT=0b5fc6c9354f75ed99971aa6c6e04b6a91141689
+ARG CSLAM_INTERFACES_COMMIT=0e6bb91411796db593c8ce680f382a1f242ab7d9
 RUN mkdir -p /ros2_ws/src && \
     cd /ros2_ws && \
     wget https://raw.githubusercontent.com/MISTLab/Swarm-SLAM/main/cslam.repos && \
-    vcs import src < cslam.repos
+    vcs import src < cslam.repos && \
+    git -C src/cslam checkout ${CSLAM_COMMIT} && \
+    git -C src/cslam_experiments checkout ${CSLAM_EXPERIMENTS_COMMIT} && \
+    git -C src/cslam_interfaces checkout ${CSLAM_INTERFACES_COMMIT}
 
 # Install python packages from local requirements.txt with pinned versions
 COPY swarm-slam/requirements.txt /tmp/requirements.txt
@@ -85,7 +92,9 @@ RUN mkdir -p /root/.cache/torch/hub/checkpoints/ && \
     wget https://download.pytorch.org/models/resnet101-5d3b4d8f.pth -q -O /root/.cache/torch/hub/checkpoints/resnet101-5d3b4d8f.pth && \
     wget https://download.pytorch.org/models/resnet152-b121ed2d.pth -q -O /root/.cache/torch/hub/checkpoints/resnet152-b121ed2d.pth
 
+ARG CSLAM_VISUALIZATION_COMMIT=7f43b3235c68a0ea5aefc0747efecf22aae5f656
 RUN git clone https://github.com/lajoiepy/cslam_visualization.git src/cslam_visualization \
+    && git -C src/cslam_visualization checkout ${CSLAM_VISUALIZATION_COMMIT} \
     && source /opt/ros/$ROS_DISTRO/setup.bash \
     && colcon build --packages-select cslam_visualization
 

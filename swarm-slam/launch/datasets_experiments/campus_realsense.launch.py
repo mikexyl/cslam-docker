@@ -12,13 +12,14 @@ from launch.actions import (
     IncludeLaunchDescription,
 )
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch_ros.actions import Node
+from launch_ros.actions import Node, SetParameter
 import launch_testing
 import launch_testing.actions
 from launch.substitutions import LaunchConfiguration
 
 
 def launch_setup(context, *args, **kwargs):
+    use_sim_time = LaunchConfiguration("use_sim_time").perform(context)
     # Params
     cslam_proc = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -73,11 +74,15 @@ def launch_setup(context, *args, **kwargs):
             "robot_name": LaunchConfiguration("robot_name").perform(context),
             "start": LaunchConfiguration("start").perform(context),
             "duration": LaunchConfiguration("duration").perform(context),
+            "publish_clock": use_sim_time,
         }.items(),
     )
 
     # Launch schedule
     schedule = []
+    if use_sim_time.lower() == "true":
+        # every node started below runs on the bag's /clock
+        schedule.append(SetParameter(name="use_sim_time", value=True))
 
     schedule.append(PushLaunchConfigurations())
     schedule.append(cslam_proc)
@@ -118,6 +123,12 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument(
                 "duration", default_value="0.0", description="Bag duration"
+            ),
+            DeclareLaunchArgument(
+                "use_sim_time",
+                default_value="true",
+                description="Run every node on the bag's clock; false: on wall time, "
+                "except the nodes that always use the bag's clock",
             ),
             OpaqueFunction(function=launch_setup),
         ]

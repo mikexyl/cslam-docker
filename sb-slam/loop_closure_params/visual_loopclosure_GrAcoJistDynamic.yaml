@@ -1,0 +1,52 @@
+# Visual loop-closure parameters for dynamic-sequence JIST on GrAco.
+
+detect_interrobot_only: false
+
+# Matcher parameters (DBoW2)
+alpha: 0.7
+# Dynamic A5 sequences span about 19 keyframes on average, so five descriptor
+# entries approximate the original 90-keyframe local exclusion window.
+dist_local: 30
+max_db_results: 2
+min_nss_factor: 0.05
+lowe_ratio: 0.8
+min_temporal_matches: 3
+min_matches_per_island: 1
+max_intraisland_gap: 3
+max_nrFrames_between_islands: 3
+max_nrFrames_between_queries: 2
+
+# Mono RANSAC
+ransac_threshold_mono: 0.0001
+ransac_inlier_percentage_mono: 0.01
+max_ransac_iterations_mono: 1000
+
+# Stereo RANSAC
+max_ransac_iterations: 1000
+ransac_threshold: 3.0
+geometric_verification_min_inlier_count: 10
+# Minimum monocular (Nister) RANSAC inliers before stereo verification (2026-12-11):
+# rejects the borderline false matches seen on GRACO aerial (20-31 mono inliers);
+# 0 disables.
+geometric_verification_min_mono_inlier_count: 0
+geometric_verification_min_inlier_percentage: 0.0
+avg_focal_length: 925.0
+
+image_width: 1600
+image_height: 1100
+
+lcd_lg_num_features: 500
+
+local_window_size: 0
+
+lcd_min_matched_features: 30
+
+network_input_width: 320
+network_input_height: 224
+
+# Proven A5678 JIST operating point (July 28, 2026).
+min_sim_vlad: 0.7
+
+adaptive_scoring_tau_max: 0.7
+adaptive_scoring_tau_min: 0.7
+adaptive_scoring_lambda: 0.0
