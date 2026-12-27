@@ -1,0 +1,26 @@
+<launch>
+    <!-- D2SLAM on one NeuROAM robot: as graco_maes.launch, with the robot's own config
+         (config/NeuROAM/<robot>.yaml, from neuroam/make_params.py: D2SLAM's GRACO ground config with
+         NeuROAM's calibration) and images at 608x512. The bags use GRACO's topic names. -->
+    <arg name="bag_file" />
+    <arg name="robot_name" />
+    <arg name="self_id" default="1" />
+    <arg name="rate" default="1.0" />
+    <!-- Seconds between advertising and playback, so d2vins has loaded its networks. -->
+    <arg name="delay" default="15" />
+
+    <include file="$(find d2vins)/launch/GRACO.launch">
+        <arg name="config" value="$(find d2vins)/../config/NeuROAM/$(arg robot_name).yaml" />
+        <arg name="self_id" value="$(arg self_id)" />
+        <arg name="enable_loop" value="true" />
+        <arg name="enable_pgo" value="true" />
+    </include>
+
+    <node name="graco_resize" pkg="d2vins" type="graco_resize.py" output="screen">
+        <param name="width" value="608" />
+        <param name="height" value="512" />
+    </node>
+
+    <node name="bag" pkg="rosbag" type="play" output="screen"
+          args="$(arg bag_file) --quiet --delay $(arg delay) --rate $(arg rate) --topics /camera_left/image_raw /camera_right/image_raw /gnss/imu" />
+</launch>

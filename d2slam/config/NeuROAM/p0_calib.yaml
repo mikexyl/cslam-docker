@@ -1,0 +1,27 @@
+# NeuROAM p0 at 608x512 (make_params.py). As in D2SLAM's GRACO files, T_cam_imu holds T_imu_cam.
+cam0:
+  rostopic: /camera_left/image_raw
+  rate_hz: 20
+  camera_model: pinhole
+  distortion_model: radtan
+  intrinsics: [728.926591, 734.439064, 305.91995, 256.33475]
+  distortion_coeffs: [-0.224115253, 0.176107272, -0.000572394959, -0.000415473432]
+  resolution: [608, 512]
+  T_cam_imu:
+    - [0.999902189, 0.0139841421, -0.000238483237, -0.0965145962]
+    - [0.000502769291, -0.0188985135, 0.999821281, 0.114053062]
+    - [0.0139771359, -0.999723607, -0.0189036959, 0.0648613746]
+    - [0, 0, 0, 1]
+cam1:
+  rostopic: /camera_right/image_raw
+  rate_hz: 20
+  camera_model: pinhole
+  distortion_model: radtan
+  intrinsics: [729.896686, 735.886392, 311.124077, 265.865474]
+  distortion_coeffs: [-0.220830816, 0.166508901, 0.000272505651, -0.000345554051]
+  resolution: [608, 512]
+  T_cam_imu:
+    - [0.99989736, 0.0127223273, -0.0065887982, 0.126178762]
+    - [0.00683260053, -0.0192159363, 0.99979201, 0.115676872]
+    - [0.0125930713, -0.99973441, -0.0193008906, 0.067573333]
+    - [0, 0, 0, 1]

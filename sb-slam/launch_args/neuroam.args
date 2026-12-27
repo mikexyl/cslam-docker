@@ -1,0 +1,18 @@
+# SB-SLAM launch arguments for MAES on NeuROAM, one `name:=value` per line; two robots, launch
+# ../launch/graco_aerial_01_02_maes.launch.py. GRACO ground's choices (graco-ground-123456-loopsigma10):
+# JIST at 0.8, VPI stereo, OpenGV PnP, 10 m loop translation sigma. NeuROAM's calibration is in
+# vio_params/NeuROAM_<robot> (vio_dataset_name, set by the system config) and
+# loop_closure_params/visual_loopclosure_NeuROAM.yaml (../neuroam/make_params.py).
+distributed_dataset_name:=NeuROAM
+vpr_model_type:=jist
+vpr_similarity_threshold:=0.8
+jist_frame_refinement:=true
+stereo_depth.method:=VPI_CUDA
+bag_start_delay:=30.0
+verified_loop_translation_sigma_m:=10.0
+rerun_application_id:=neuroam
+models.xfeat:=/sb_slam_models/xfeat_320x224_fp16.engine
+models.lightglue_frontend:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.lightglue_lcd:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine
+models.jist:=/sb_slam_models/JIST_r18_512_seqgem_frames_fp32.engine
+models.mixvpr:=/sb_slam_models/trt/mixvpr_resnet50_512d_fp16_sm120_trt10.13.engine

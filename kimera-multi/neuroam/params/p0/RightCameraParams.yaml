@@ -1,0 +1,16 @@
+%YAML:1.0
+# NeuROAM p0, published cam0 (make_params.py); body = VectorNav IMU
+camera_id: right_cam
+T_BS:
+  cols: 4
+  rows: 4
+  data: [ 0.999897360,  0.012722327, -0.006588798,  0.126178762,
+          0.006832601, -0.019215936,  0.999792010,  0.115676872,
+          0.012593071, -0.999734410, -0.019300891,  0.067573333,
+          0.000000000,  0.000000000,  0.000000000,  1.000000000]
+rate_hz: 20
+resolution: [612, 512]  # [width, height]
+camera_model: pinhole
+intrinsics: [734.698638, 735.886392, 313.174236, 265.865474]  # [fu, fv, cu, cv]
+distortion_model: radtan
+distortion_coefficients: [-0.220830816, 0.166508901, 0.000272505651, -0.000345554051]  # k1, k2, p1, p2

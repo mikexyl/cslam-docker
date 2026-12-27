@@ -1,0 +1,31 @@
+%YAML:1.0
+# Type of IMU preintegration:
+# 0: CombinedImuFactor
+# 1: ImuFactor
+imu_preintegration_type: 1
+
+# These are Euroc Dataset parameters
+# Sensor extrinsics wrt. the body-frame.
+T_BS:
+  cols: 4
+  rows: 4
+  data: [1.0, 0.0, 0.0, 0.0,
+         0.0, 1.0, 0.0, 0.0,
+         0.0, 0.0, 1.0, 0.0,
+         0.0, 0.0, 0.0, 1.0]
+rate_hz: 200  # NeuROAM
+
+# inertial sensor parameters
+imu_bias_init_sigma: 1e-3
+accelerometer_noise_density: 2.71802792e-03  # NeuROAM
+accelerometer_random_walk: 2.19442919e-05  # NeuROAM
+gyroscope_noise_density: 2.31474968e-04  # NeuROAM
+gyroscope_random_walk: 1.02072275e-06  # NeuROAM
+
+# other parameters
+do_imu_rate_time_alignment: 1
+time_alignment_window_size_s: 20
+time_alignment_variance_threshold_scaling: 30
+imu_integration_sigma: 1e-06
+imu_time_shift: 0.0  # in seconds
+n_gravity: [0.00000000,  0.00000000, -9.81000000]  # [m/s^2] (gravity vectory in "world" frame)
