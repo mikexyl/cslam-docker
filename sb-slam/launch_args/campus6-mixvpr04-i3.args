@@ -1,4 +1,5 @@
-# SB-SLAM launch arguments for MAES campus6, one `name:=value` per line.
+# SB-SLAM launch arguments for MAES campus6, one `name:=value` per line. Use them with
+# run.system.options.vio_params=D455_MixVPR_SeqInterval3.
 # These are the overrides of the latest campus run on this machine,
 # code-logs/campus/mixvpr0.4-boundary0.1-i3-vpi-cuda-opengv-sim3-bwreduce-zenoh-20260816_181159_+0300,
 # made by campus_six_robot_mixvpr04_i3_vpi_server_148_zenoh.launch.py. That run's
@@ -9,7 +10,6 @@
 # rerun_host, log_output_path) and the run's own log path and Rerun recording id.
 # Model paths point at /sb_slam_models, where the system config mounts that run's engines.
 vio_mode:=stereo
-vio_params_folder:=/workspaces/sb_slam_ros2_ws/install/kimera_vio_ros/share/kimera_vio_ros/param/D455_MixVPR_SeqInterval3
 vpr_model_type:=mixvpr
 models.xfeat:=/sb_slam_models/xfeat_320x224_fp16.engine
 models.lightglue_frontend:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine

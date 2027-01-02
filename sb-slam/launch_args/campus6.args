@@ -1,7 +1,7 @@
 # SB-SLAM launch arguments for MAES campus6, one `name:=value` per line.
 # SB-SLAM's default mode since 2026-12-10: JIST place recognition with frame refinement,
-# similarity threshold 0.8, profile D455_JistAugDs_LightGlueRematch_I2_Covis1 (covisibility
-# limit off). The paper's campus run of this mode,
+# similarity threshold 0.8, VIO parameters D455_JistAugDs_LightGlueRematch_I2_Covis1 (covisibility
+# limit off; set in the system config). The paper's campus run of this mode,
 # code-logs/campus/campus_jist08_refine_nocovis_opengv_beliefhuber_nodcs_nosoft_20260814_172035_+0300,
 # did not record its launch arguments, so the rest are those of the previous file
 # (campus6-mixvpr04-i3.args, from the 2026-08-16 MixVPR 0.4 run): VPI CUDA stereo depth,
@@ -13,7 +13,6 @@
 # Model paths point at /sb_slam_models, where the system config mounts the engines. Frame
 # refinement needs the JIST engine with frame outputs (seqgem_frames), not seqgem_simplified.
 vio_mode:=stereo
-vio_params_folder:=/workspaces/sb_slam_ros2_ws/install/kimera_vio_ros/share/kimera_vio_ros/param/D455_JistAugDs_LightGlueRematch_I2_Covis1
 vpr_model_type:=jist
 models.xfeat:=/sb_slam_models/xfeat_320x224_fp16.engine
 models.lightglue_frontend:=/sb_slam_models/lg_320x224_dyn_min1_fp16.engine

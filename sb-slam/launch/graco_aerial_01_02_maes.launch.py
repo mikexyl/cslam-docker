@@ -1,10 +1,11 @@
 """Run the GrAco A1/A2 two-drone shared-sequence VPR experiment.
 
 MAES copy (2026-12-17) of the image's graco_aerial_01_02_mixvpr_512d_sharedseq5.launch.py
-(agent-sb-slam cbe726df8a6e) with one addition, as in graco_aerial_05_06_07_08_multi_robot:
+(agent-sb-slam cbe726df8a6e) with two additions. As in graco_aerial_05_06_07_08_multi_robot,
 ``active_robot_ids`` (default "0,1") selects the robots this process runs, so MAES can run
-one robot per container. Inactive robots' bags are neither checked nor played. Everything
-else, including num_robots=2 and all parameters, is unchanged.
+one robot per container; inactive robots' bags are neither checked nor played. And arguments
+given to ros2 launch win over the values this file fixes. Everything else, including
+num_robots=2 and all parameters, is unchanged.
 """
 
 from datetime import datetime
@@ -366,6 +367,11 @@ def _launch_setup(context, *args, **kwargs):
         "rerun_recording_id": recording_id,
         "rerun_host": LaunchConfiguration("rerun_host"),
         "start_zenoh_router": "false",
+    }
+    # MAES: arguments given to ros2 launch win over the values fixed above
+    shared_arguments = {
+        name: context.launch_configurations.get(name, value)
+        for name, value in shared_arguments.items()
     }
 
     actions = []

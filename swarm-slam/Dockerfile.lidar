@@ -1,0 +1,19 @@
+# Swarm-SLAM with LiDAR: adds TEASER++, which registers the point clouds of LiDAR loop closures
+# (cslam/lidar_pr/icp_utils.py) and which swarm-slam/Dockerfile leaves out. Without it the LiDAR
+# front-end doesn't start. A thin layer, so the image of the stereo and RGB-D runs stays the same.
+ARG BASE_IMAGE=agent-swarm-slam
+FROM ${BASE_IMAGE}
+ARG TEASER_COMMIT=52a9c52ee7d4c838c5e8a75458c33178be5bfb70
+RUN git clone https://github.com/MIT-SPARK/TEASER-plusplus.git /tmp/teaser && \
+    git -C /tmp/teaser checkout -q ${TEASER_COMMIT} && \
+    pip3 install --no-deps /tmp/teaser && \
+    rm -rf /tmp/teaser && \
+    python3 -c "import teaserpp_python"
+
+# Upstream (fccf887) puts LiDAR loop closures into the pose graph backwards: TEASER++ returns the
+# pose of keyframe 0 in keyframe 1, and the factor from 0 to 1 needs the inverse. NeuROAM's authors
+# (arXiv:2612.40204) report the same fault. Upstream's behaviour is kept unless
+# SWARM_SLAM_FIX_LIDAR_LOOPS=1 is set.
+COPY swarm-slam/lidar_loop_direction.py /tmp/
+RUN python3 /tmp/lidar_loop_direction.py /ros2_ws/install/cslam/local/lib/python3.10/dist-packages/cslam/lidar_pr/icp_utils.py \
+    && rm /tmp/lidar_loop_direction.py

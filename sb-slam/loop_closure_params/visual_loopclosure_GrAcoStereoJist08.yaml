@@ -1,0 +1,41 @@
+# ROS 2 deployment of the known-good ROS 1 GrAco aerial stereo LCD profile.
+# Model files are supplied explicitly by launch arguments.
+
+detect_interrobot_only: false
+
+alpha: 0.7
+dist_local: 30
+max_db_results: 5
+min_nss_factor: 0.05
+lowe_ratio: 0.8
+min_temporal_matches: 3
+min_matches_per_island: 1
+max_intraisland_gap: 3
+max_nrFrames_between_islands: 3
+max_nrFrames_between_queries: 2
+
+ransac_threshold_mono: 0.0001
+ransac_inlier_percentage_mono: 0.01
+max_ransac_iterations_mono: 1000
+
+max_ransac_iterations: 1000
+ransac_threshold: 3.0
+geometric_verification_min_inlier_count: 10
+geometric_verification_min_inlier_percentage: 0.0
+avg_focal_length: 925.0
+
+image_width: 1600
+image_height: 1100
+
+lcd_lg_num_features: 500
+local_window_size: 0
+lcd_min_matched_features: 30
+
+network_input_width: 320
+network_input_height: 224
+
+min_sim_vlad: 0.8
+
+adaptive_scoring_tau_max: 0.7
+adaptive_scoring_tau_min: 0.7
+adaptive_scoring_lambda: 0.1

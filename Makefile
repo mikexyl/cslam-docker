@@ -3,14 +3,6 @@
 build-swarm-slam:
 	@docker buildx build -t swarm-slam -f swarm-slam/Dockerfile .
 
-# Put swarm-slam/launch into the existing images without rebuilding them (Dockerfile.launch).
-SWARM_IMAGES ?= swarm-slam agent-swarm-slam
-.PHONY: update-swarm-slam-launch
-update-swarm-slam-launch:
-	@for i in $(SWARM_IMAGES); do \
-		docker build -t $$i -f swarm-slam/Dockerfile.launch --build-arg BASE_IMAGE=$$i . || exit 1; \
-	done
-
 # D2SLAM base image. By default use HKUST's prebuilt image (pulled only if missing);
 # `make build-d2slam-base` compiles the same tag from the D2SLAM submodule instead.
 D2SLAM_BASE ?= hkustswarm/d2slam:x86

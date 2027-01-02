@@ -4,8 +4,6 @@
 # with the TensorRT engines MAES mounts at /sb_slam_models. Launch: ../launch/graco_aerial_01_02_maes.launch.py.
 # Not here: per-robot arguments the system config sets (active_robot_ids, aerial_0N_bag_path, play_bags,
 # bag_rate, bag_playback_duration, rerun_host, log_output_path).
-vio_dataset_name:=GrAcoStereoXfeatJistDsNoAug
-distributed_dataset_name:=GrAcoJistDynamic
 vpr_model_type:=jist
 vpr_similarity_threshold:=0.7
 jist_frame_refinement:=true

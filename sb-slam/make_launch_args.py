@@ -4,9 +4,11 @@
     make_launch_args.py <experiment_setup.yaml> <out.args>
 
 The output holds the run's resolved_launch_arguments, one `name:=value` per line, for
-`ros2 launch ... $(grep -v '^#' <out.args>)`. Three kinds of value are left out:
+`ros2 launch ... $(grep -v '^#' <out.args>)`. Left out:
   - arguments the MAES system config sets per robot (bags, rate, shutdown timer, router,
     Rerun host, recording id);
+  - the names of the VIO and loop-closure parameter sets, which are printed: they go to the system
+    config's options (vio_params, loop_params), and the sets to vio_params/ and loop_closure_params/;
   - arguments the launch no longer declares (vio_mode, enable_dcs), with the run's values
     noted in the header;
   - empty values, which ros2 launch rejects.
@@ -20,6 +22,7 @@ import yaml
 
 PER_ROBOT = ('play_bags', 'bag_rate', 'bag_playback_duration', 'start_zenoh_router',
              'rerun_host', 'rerun_recording_id')
+PARAMETER_SETS = ('vio_dataset_name', 'distributed_dataset_name')
 REMOVED = ('vio_mode', 'enable_dcs')
 MODEL_DIRS = ('/home/mikexyl/workspaces/sb_slam_ros2/src/xfeat-cpp/onnx_model',
               '/home/mikexyl/workspaces/sb_slam_ros2_ws/src/xfeat-cpp/onnx_model')
@@ -31,6 +34,8 @@ def main(src, out):
     removed = {k: args.pop(k) for k in REMOVED if k in args}
     for k in PER_ROBOT:
         args.pop(k, None)
+    for k in PARAMETER_SETS:
+        print(f'{k}: {args.pop(k, None)}')
     empty = sorted(k for k, v in args.items() if v == '')
     for k in empty:
         del args[k]

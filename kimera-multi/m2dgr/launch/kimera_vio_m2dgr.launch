@@ -2,7 +2,7 @@
      (M2DGR "Cam-pinhole-color", 640x480) + /handsfree/imu, as in SB-SLAM's own M2DGR setup.
      Same arguments as kimera-multi/graco/launch/kimera_vio_graco.launch (upstream's
      kimera_vio_jackal.launch arguments, wall time, no external odometry), except:
-     - params: /kimera_m2dgr/params (D455 set + SB-SLAM's M2DGR pipeline/backend/IMU and the
+     - params_folder: ../params (D455 set + SB-SLAM's M2DGR pipeline/backend/IMU and the
        official color calibration, see make_params.py); PipelineParams selects the mono frontend
      - images: the bag's JPEG color stream is decompressed (image_transport republish); Kimera
        converts BGR to gray itself; no resize (640x480 like D455)
@@ -10,6 +10,7 @@
 <launch>
   <arg name="robot_name" />
   <arg name="robot_id" />
+  <arg name="params_folder" doc="Kimera-VIO parameters" />
 
   <group ns="$(arg robot_name)">
     <include file="$(find kimera_vio_ros)/launch/kimera_vio_ros.launch">
@@ -17,7 +18,7 @@
       <arg name="multirobot"              value="true" />
       <arg name="online"                  value="true" />
       <arg name="should_use_sim_time"     value="false" />
-      <arg name="params_folder"           value="/kimera_m2dgr/params" />
+      <arg name="params_folder"           value="$(arg params_folder)" />
       <arg name="path_to_vocab"           value="$(find kimera_multi_lcd)/vocab/mit_voc.yml" />
       <arg name="bow_batch_size"          value="10" />
       <arg name="bow_skip_num"            value="2" />

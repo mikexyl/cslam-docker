@@ -14,17 +14,16 @@ differs per robot. Nothing is tuned on NeuROAM. What changes:
     D2SLAM 608x512, the nearest half size SuperPoint can take (multiples of 8), with fx, cx and
     fy, cy scaled separately.
 
-Outputs: sb-slam/vio_params/NeuROAM_<robot>/ (links to the image's files where unchanged),
+Outputs: sb-slam/vio_params/NeuROAM_<robot>/ (links to the GRACO files where unchanged),
 sb-slam/loop_closure_params/visual_loopclosure_NeuROAM.yaml, kimera-multi/neuroam/params/<robot>/,
 d2slam/config/NeuROAM/<robot>{,_calib}.yaml. Swarm-SLAM's launch file reads calibration/<robot>.yaml.
-The base files come from the agent images.
+The base files are the GRACO ones in this repository.
 
 usage: make_params.py <calibration dir> <robot>...
 """
 import os
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -33,18 +32,12 @@ import yaml
 
 HERE = Path(__file__).resolve().parents[1]
 MIN_DEPTH = 0.5
-SB_WS = "/workspaces/sb_slam_ros2_ws/"
-SB_VIO = SB_WS + "src/Kimera-VIO-ROS2/kimera_vio_ros/param/GrAcoGndStereoXfeatJistDsNoAugNoLg"
-SB_LCD = SB_WS + "install/kimera_distributed/share/kimera_distributed/params/visual_loopclosure_GrAcoStereoJist08.yaml"
-D2_BASE = "/root/swarm_ws/src/D2SLAM/config/GRACO/GRACO_single_gnd.yaml"
+SB_VIO = HERE / "sb-slam/vio_params/GrAcoGndStereoXfeatJistDsNoAugNoLg"
+SB_LCD = HERE / "sb-slam/loop_closure_params/visual_loopclosure_GrAcoStereoJist08.yaml"
+D2_BASE = HERE / "d2slam/config/GRACO/GRACO_single_gnd.yaml"
 FLAGS = ("Mesher", "RegularVioBackend", "VioBackend", "Visualizer3D", "stereoVIOEuroc")
 IMU_KEYS = ("accelerometer_noise_density", "accelerometer_random_walk",
             "gyroscope_noise_density", "gyroscope_random_walk")
-
-
-def image_file(image, path):
-    return subprocess.run(["docker", "run", "--rm", "--entrypoint", "cat", image, path],
-                          check=True, capture_output=True, text=True).stdout
 
 
 def set_keys(text, values, note="NeuROAM"):
@@ -107,19 +100,19 @@ def fresh(path):
 
 def sb_slam(cal, robot):
     dst = fresh(HERE / "sb-slam" / "vio_params" / f"NeuROAM_{robot}")
-    text = {f: image_file("agent-sb-slam:latest", f"{SB_VIO}/{f}.yaml") for f in ("ImuParams", "FrontendParams")}
+    text = {f: (SB_VIO / f"{f}.yaml").read_text() for f in ("ImuParams", "FrontendParams")}
     kimera_files(dst, cal, robot, cal["cam0"]["resolution"], text["ImuParams"], text["FrontendParams"])
     for f in ("BackendParams", "DisplayParams", "ExternalOdometryParams", "LcdParams", "PipelineParams"):
-        os.symlink(f"{SB_VIO}/{f}.yaml", dst / f"{f}.yaml")
+        os.symlink(f"../{SB_VIO.name}/{f}.yaml", dst / f"{f}.yaml")
     (dst / "flags").mkdir()
     for f in FLAGS:
-        os.symlink(f"{SB_VIO}/flags/{f}.flags", dst / "flags" / f"{f}.flags")
+        os.symlink(f"../../{SB_VIO.name}/flags/{f}.flags", dst / "flags" / f"{f}.flags")
 
 
 def sb_slam_loops(cals):
     focal = np.mean([c[f"cam{k}"]["intrinsics"][:2] for c in cals for k in (0, 1)])
     w, h = cals[0]["cam0"]["resolution"]
-    text = set_keys(image_file("agent-sb-slam:latest", SB_LCD),
+    text = set_keys(SB_LCD.read_text(),
                     {"avg_focal_length": f"{focal:.1f}", "image_width": w, "image_height": h})
     (HERE / "sb-slam/loop_closure_params/visual_loopclosure_NeuROAM.yaml").write_text(text)
 
@@ -139,7 +132,7 @@ def d2slam(cal, robot, size=(608, 512)):
     dst = HERE / "d2slam" / "config" / "NeuROAM"
     dst.mkdir(parents=True, exist_ok=True)
     imu = cal["imu"]
-    text = set_keys(image_file("agent-d2slam:latest", D2_BASE), {
+    text = set_keys(D2_BASE.read_text(), {
         "imu_freq": imu["rate_hz"], "image_width": size[0], "image_height": size[1],
         "calib_file_path": f'"{robot}_calib.yaml"',
         "acc_n": f"{10 * imu['accelerometer_noise_density']:.7e}",

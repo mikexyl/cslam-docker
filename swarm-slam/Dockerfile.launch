@@ -1,7 +1,0 @@
-# Swarm-SLAM image with this folder's launch files, on top of an existing image. Use it after
-# changing only launch files: a full rebuild takes long and re-resolves apt and pip packages.
-#   make update-swarm-slam-launch   (in cslam-docker/)
-ARG BASE_IMAGE
-FROM ${BASE_IMAGE}
-COPY swarm-slam/launch /ros2_ws/src/cslam_experiments/launch
-COPY swarm-slam/launch /ros2_ws/install/cslam_experiments/share/cslam_experiments/launch

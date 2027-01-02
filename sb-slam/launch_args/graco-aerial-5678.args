@@ -5,8 +5,6 @@
 # empty values (models.stereo_depth, stereo_depth.method),
 # and arguments the launch no longer has (vio_mode=stereo, enable_dcs=false).
 # The launch defaults have changed since this run, so every other value is passed.
-vio_dataset_name:=GrAcoStereoXfeatJistDsNoAug10m
-distributed_dataset_name:=GrAcoJistDynamic
 vpr_model_type:=jist
 jist_frame_refinement:=true
 use_external_odom:=false

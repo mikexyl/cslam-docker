@@ -1,6 +1,6 @@
 <!-- Kimera-VIO for one GRACO robot in Kimera-Multi. Same arguments as Kimera-Multi's
      kimera_vio_jackal.launch (upstream's campus example), except:
-     - params: /kimera_graco/params/<platform> (D455 set + GRACO calibration, see make_params.py)
+     - params_folder: ../params/<platform> (D455 set + GRACO calibration, see make_params.py)
      - images resized to half resolution (800x550) before Kimera-VIO, so that its pixel-domain
        parameters (tuned for D455's 640x480) apply; make_params.py scales the intrinsics to match
      - topics: the GRACO bag's raw stereo and IMU, remapped into the robot namespace by graco_rosbag.launch
@@ -11,7 +11,7 @@
 <launch>
   <arg name="robot_name" />
   <arg name="robot_id" />
-  <arg name="platform"   doc="ground | aerial" />
+  <arg name="params_folder" doc="Kimera-VIO parameters" />
 
   <group ns="$(arg robot_name)">
     <include file="$(find kimera_vio_ros)/launch/kimera_vio_ros.launch">
@@ -19,7 +19,7 @@
       <arg name="multirobot"              value="true" />
       <arg name="online"                  value="true" />
       <arg name="should_use_sim_time"     value="false" />
-      <arg name="params_folder"           value="/kimera_graco/params/$(arg platform)" />
+      <arg name="params_folder"           value="$(arg params_folder)" />
       <arg name="path_to_vocab"           value="$(find kimera_multi_lcd)/vocab/mit_voc.yml" />
       <arg name="bow_batch_size"          value="10" />
       <arg name="bow_skip_num"            value="2" />
